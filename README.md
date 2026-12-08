@@ -19,6 +19,7 @@ The supplied browser-public project URL and publishable key are configured as pr
 ```sh
 npm run build
 npm test             # 7 domain checks + 8 local PostgreSQL permission/lifecycle checks
+python3 -m unittest discover -s scripts -p 'test_*.py' # 4 migration safety checks
 npm run test:e2e     # 16 desktop/mobile browser checks; start dev server first
 ```
 
