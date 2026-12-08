@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
-import { sampleCars, type Car } from './data';
+import { fallbackCars, type Car } from './data';
 type Context = {
   cars: Car[];
   loading: boolean;
@@ -16,7 +16,7 @@ type Context = {
 };
 const AppContext = createContext<Context>(null!);
 export function Provider({ children }: { children: ReactNode }) {
-  const [cars, setCars] = useState<Car[]>(sampleCars),
+  const [cars, setCars] = useState<Car[]>(fallbackCars),
     [loading, setLoading] = useState(!!supabase),
     [dataError, setDataError] = useState(''),
     [user, setUser] = useState<User | null>(null),
@@ -40,8 +40,10 @@ export function Provider({ children }: { children: ReactNode }) {
       .order('created_at', { ascending: false })
       .retry(false);
     if (error) {
-      setDataError('Live inventory is unavailable. Showing sample listings.');
-      setCars(sampleCars);
+      setDataError(
+        'Live inventory is unavailable. Showing the uploaded vehicle catalogue; confirm current availability with the dealer.',
+      );
+      setCars(fallbackCars);
     } else {
       setCars(data || []);
       setDataError('');

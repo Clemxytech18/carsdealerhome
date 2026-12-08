@@ -233,25 +233,23 @@ export function Booking() {
     const f = new FormData(e.currentTarget);
     const sample = cars.find((c) => c.id === car)?.sample;
     try {
-      const { error } = await supabase
-        .from('bookings')
-        .insert({
-          user_id: user?.id || null,
-          car_id: car && !sample ? car : null,
-          kind: type,
-          name: f.get('name'),
-          email: f.get('email'),
-          phone: f.get('phone'),
-          preferred_date: f.get('date'),
-          preferred_time: f.get('time'),
-          message: [
-            params.get('item') ? `Accessory: ${params.get('item')}` : '',
-            sample ? `Sample vehicle interest: ${car}` : '',
-            f.get('message'),
-          ]
-            .filter(Boolean)
-            .join('\n'),
-        });
+      const { error } = await supabase.from('bookings').insert({
+        user_id: user?.id || null,
+        car_id: car && !sample ? car : null,
+        kind: type,
+        name: f.get('name'),
+        email: f.get('email'),
+        phone: f.get('phone'),
+        preferred_date: f.get('date'),
+        preferred_time: f.get('time'),
+        message: [
+          params.get('item') ? `Accessory: ${params.get('item')}` : '',
+          sample ? `Sample vehicle interest: ${car}` : '',
+          f.get('message'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
       if (error) throw error;
       setDone(true);
       toast('Your request has been sent to the dealer.');
@@ -624,7 +622,7 @@ export function Dashboard() {
             vehicles.map((v) => (
               <article className="garage-vehicle" key={v.id}>
                 <img
-                  src={v.cars.images[0] || '/images/hero.jpg'}
+                  src={v.cars.images[0] || '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg'}
                   alt={`${v.cars.brand} ${v.cars.model}`}
                 />
                 <div>

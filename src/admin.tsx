@@ -104,12 +104,12 @@ export function Admin() {
       brand: String(f.get('brand')),
       model: String(f.get('model')),
       year: Number(f.get('year')),
-      price: Number(f.get('price')),
+      price: String(f.get('price')).trim() ? Number(f.get('price')) : null,
       body: String(f.get('body')),
       engine: String(f.get('engine')),
       fuel: String(f.get('fuel')),
       transmission: String(f.get('transmission')),
-      mileage: Number(f.get('mileage')),
+      mileage: String(f.get('mileage')).trim() ? Number(f.get('mileage')) : null,
       seats: Number(f.get('seats')),
       color: String(f.get('color')),
       images,
@@ -120,6 +120,12 @@ export function Admin() {
         .map((s) => s.trim())
         .filter(Boolean),
       status: String(f.get('status')),
+      price_is_estimate: f.get('price_is_estimate') === 'on',
+      price_note: String(f.get('price_note') || ''),
+      price_source: String(f.get('price_source') || '') || null,
+      mileage_display: String(f.get('mileage_display') || '') || null,
+      mileage_note: String(f.get('mileage_note') || ''),
+      photo_note: String(f.get('photo_note') || ''),
     };
     const result = editing?.id
       ? await supabase.from('cars').update(record).eq('id', editing.id)
@@ -236,7 +242,7 @@ export function Admin() {
                         name={f.key}
                         type={f.type}
                         defaultValue={String(editing[f.key as keyof Car] ?? '')}
-                        required
+                        required={!['price', 'mileage'].includes(f.key)}
                         min={f.key === 'year' ? 1900 : 0}
                         max={f.key === 'year' ? 2100 : undefined}
                       />
@@ -266,6 +272,42 @@ export function Admin() {
                     </label>
                   ))}
                 </div>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    name="price_is_estimate"
+                    defaultChecked={editing.price_is_estimate}
+                  />{' '}
+                  This is an estimated asking price
+                </label>
+                <label>
+                  Pricing note
+                  <textarea name="price_note" defaultValue={editing.price_note || ''} />
+                </label>
+                <label>
+                  Market reference URL (optional)
+                  <input type="url" name="price_source" defaultValue={editing.price_source || ''} />
+                </label>
+                <label>
+                  Photographed mileage label, with original units
+                  <input
+                    name="mileage_display"
+                    defaultValue={editing.mileage_display || ''}
+                    placeholder="e.g. 130,478 mi (photo)"
+                  />
+                </label>
+                <p className="small-print">
+                  When you record a verified current odometer, clear the old photo label and update
+                  the provenance note below. Numeric odometers are stored in kilometres.
+                </p>
+                <label>
+                  Mileage and inspection notes
+                  <textarea name="mileage_note" defaultValue={editing.mileage_note || ''} />
+                </label>
+                <label>
+                  Photography note
+                  <textarea name="photo_note" defaultValue={editing.photo_note || ''} />
+                </label>
                 <label>
                   Upload vehicle photos
                   <input
@@ -326,7 +368,10 @@ export function Admin() {
               .filter((c) => !c.sample)
               .map((c) => (
                 <article key={c.id}>
-                  <img src={c.images[0] || '/images/hero.jpg'} alt="" />
+                  <img
+                    src={c.images[0] || '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg'}
+                    alt=""
+                  />
                   <div>
                     <strong>
                       {c.year} {c.brand} {c.model}

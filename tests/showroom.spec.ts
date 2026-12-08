@@ -37,7 +37,7 @@ test('filters combine budget, engine, brand and reset', async ({ page }, info) =
   await expect(page.locator('.car-card')).toHaveCount(2);
   await page.locator('.filters').getByLabel('Maximum budget').selectOption('25000');
   await expect(page.locator('.car-card')).toHaveCount(1);
-  await expect(page.locator('.car-title')).toHaveText('Toyota Camry SE');
+  await expect(page.locator('.car-title')).toHaveText('Toyota Camry LE');
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(page.locator('.car-card')).toHaveCount(5);
   await page.getByRole('textbox', { name: 'Search cars' }).fill('BMW');
@@ -59,8 +59,12 @@ test('both supplied YouTube IDs and contextual booking links', async ({ page }) 
     'src',
     'https://www.youtube-nocookie.com/embed/S5w-lD15gHY',
   );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await expect(page.locator('.detail-specs')).toContainText('167,468 km (photo)');
   await page.getByRole('link', { name: 'Book a viewing & test drive' }).click();
-  await expect(page.locator('select').nth(1)).toHaveValue('bmw-x1-2019');
+  await expect(page.locator('select').nth(1)).toHaveValue('0c460cff-257e-5637-b132-3e4e88b68244');
   await page.goto('/cars/toyota-venza-2024');
   await expect(page.locator('iframe')).toHaveAttribute(
     'src',
@@ -70,9 +74,11 @@ test('both supplied YouTube IDs and contextual booking links', async ({ page }) 
 test('concierge filters recommendations and explains booking', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Open car concierge' }).click();
-  await page.getByRole('button', { name: 'SUV under $40k', exact: true }).click();
-  await expect(page.locator('.chat-car')).toHaveCount(2);
-  await expect(page.locator('.chat-messages')).toContainText('sample listings');
+  await page.getByRole('button', { name: 'Show me SUVs', exact: true }).click();
+  await expect(page.locator('.chat-car')).toHaveCount(3);
+  await expect(page.locator('.chat-messages')).toContainText(
+    'Confirm availability with the dealer',
+  );
   await page.getByRole('button', { name: 'Book a test drive', exact: true }).click();
   await expect(page.locator('.chat-messages')).toContainText(
     'I can’t confirm appointments in chat',
@@ -123,7 +129,11 @@ test('live inventory galleries switch through multiple photos', async ({ page })
           mileage: 1000,
           seats: 5,
           color: 'White',
-          images: ['/images/car-1.jpg', '/images/car-2.jpg', '/images/car-3.jpg'],
+          images: [
+            '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg',
+            '/images/inventory/bmw-x1-2019/78039696_Image_2.jpg',
+            '/images/inventory/bmw-x1-2019/78039696_Image_3.jpg',
+          ],
           video_id: null,
           description: 'Gallery test fixture',
           features: ['Reverse camera'],
@@ -133,10 +143,70 @@ test('live inventory galleries switch through multiple photos', async ({ page })
     }),
   );
   await page.goto('/cars/gallery-test');
-  await expect(page.locator('.gallery-main img')).toHaveAttribute('src', '/images/car-1.jpg');
+  await expect(page.locator('.gallery-main img')).toHaveAttribute(
+    'src',
+    '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg',
+  );
   await page.getByRole('button', { name: 'Next photo', exact: true }).click();
-  await expect(page.locator('.gallery-main img')).toHaveAttribute('src', '/images/car-2.jpg');
+  await expect(page.locator('.gallery-main img')).toHaveAttribute(
+    'src',
+    '/images/inventory/bmw-x1-2019/78039696_Image_2.jpg',
+  );
   await page.getByRole('button', { name: 'View photo 3', exact: true }).click();
-  await expect(page.locator('.gallery-main img')).toHaveAttribute('src', '/images/car-3.jpg');
+  await expect(page.locator('.gallery-main img')).toHaveAttribute(
+    'src',
+    '/images/inventory/bmw-x1-2019/78039696_Image_3.jpg',
+  );
   await expect(page.locator('.photo-count')).toHaveText('3 / 3 photos');
+});
+
+test('dealer edits preserve price estimates and photo mileage provenance', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'sb-qfbimmkymgdpwwtorekq-auth-token',
+      JSON.stringify({
+        access_token: 'test.access.token',
+        refresh_token: 'test-refresh',
+        token_type: 'bearer',
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        expires_in: 3600,
+        user: {
+          id: '11111111-1111-1111-1111-111111111111',
+          aud: 'authenticated',
+          role: 'authenticated',
+          email: 'fixture@example.invalid',
+          app_metadata: {},
+          user_metadata: {},
+          created_at: '2026-01-01T00:00:00Z',
+        },
+      }),
+    );
+  });
+  await page.route('**/rest/v1/rpc/is_admin', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'true' }),
+  );
+  let updated: Record<string, unknown> | undefined;
+  await page.route('**/rest/v1/cars?*', async (route) => {
+    if (route.request().method() === 'PATCH') {
+      updated = route.request().postDataJSON();
+      await route.fulfill({ status: 204 });
+    } else await route.fallback();
+  });
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Vehicle inventory', exact: true })).toBeVisible();
+  await page
+    .locator('.admin-inventory article')
+    .first()
+    .getByRole('button', { name: 'Edit', exact: true })
+    .click();
+  await expect(
+    page.getByRole('checkbox', { name: 'This is an estimated asking price' }),
+  ).toBeChecked();
+  await expect(page.getByLabel('Photographed mileage label, with original units')).toHaveValue(
+    '167,468 km (photo)',
+  );
+  await page.getByRole('button', { name: 'Save vehicle', exact: true }).click();
+  await expect.poll(() => updated?.price_is_estimate).toBe(true);
+  expect(updated?.mileage_display).toBe('167,468 km (photo)');
+  expect(updated?.price_source).toBe('https://www.edmunds.com/bmw/x1/2019/appraisal-value/');
 });

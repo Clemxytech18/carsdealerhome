@@ -18,9 +18,9 @@ The supplied browser-public project URL and publishable key are configured as pr
 
 ```sh
 npm run build
-npm test             # 7 domain checks + 9 local PostgreSQL permission/lifecycle checks
+npm test             # 8 domain checks + 10 local PostgreSQL permission/lifecycle checks
 python3 -m unittest discover -s scripts -p 'test_*.py' # 4 migration safety checks
-npm run test:e2e     # 16 desktop/mobile browser checks; start dev server first
+npm run test:e2e     # 18 desktop/mobile browser checks; start dev server first
 ```
 
 Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePath in `playwright.config.ts` if your local browser lives elsewhere. Database checks run in PGlite with Supabase-style auth roles; they validate core SQL and RLS locally, not the hosted Supabase environment or managed Storage.
@@ -29,7 +29,7 @@ Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePa
 
 Project: `https://qfbimmkymgdpwwtorekq.supabase.co`.
 
-All three migrations were applied to the hosted project on **2026-12-08**. Seven application tables, RLS, migration history, and the public `car-images` bucket are verified. Do not rerun the initial SQL files manually.
+All four migrations were applied to the hosted project on **2026-12-08**. Seven application tables, RLS, migration history, and the public `car-images` bucket are verified. Do not rerun the initial SQL files manually.
 
 1. `python3 scripts/setup_supabase.py --check` inspects the existing project. Running without `--check` applies only pending recorded migrations and verifies schema/Storage. It requires a Management API token from a secure environment variable or hidden prompt; no credentials belong in GitHub source.
 2. Email/password signup and email confirmation are enabled. Local `/auth` and `/dashboard` redirects for `localhost:3000` and `127.0.0.1:3000` are configured. The Site URL remains `http://localhost:3000`; when you deploy later, set it to the actual production URL and add exact production redirects.
@@ -38,7 +38,7 @@ All three migrations were applied to the hosted project on **2026-12-08**. Seven
 5. Custom SMTP is **not configured**. Supabase's built-in email service is restricted and not suitable for production customer email. Configure an SMTP provider in Supabase Authentication before testing customer confirmation/reset email delivery at launch. Do not disable email confirmation to work around delivery problems.
 6. Hosted transactional testing passed for anonymous booking privacy, customer data isolation, dealer-only ownership approval, mileage updates, and service completion/history. `tests/hosted-smoke.sql` creates fixtures and rolls them all back. Public HTTP checks verified that live inventory is accessible, anonymous customer-record queries expose no rows, and the private admin table is denied. Real browser signup/email delivery and dealer photo uploads still need testing with the actual dealer account.
 
-The database starts empty. Live inventory returning zero rows shows an empty showroom. The application uses clearly labelled samples only when no browser key is configured or the live inventory request fails. No fake account, fake booking success, or sample ownership is created.
+The live database contains the five uploaded vehicles and 56 verified gallery images. Prices are explicitly labelled estimates. Mileage is transcribed from three dashboard photos; two readings remain unknown. The offline fallback uses this same uploaded catalogue, never the former invented sample cars. Availability should be reconfirmed with the dealer when offline. No fake accounts, booking successes, or ownership records are created. See ASSETS.md for photo and price provenance.
 
 ### Customer lifecycle
 
@@ -75,8 +75,8 @@ SPA fallback files are included for Netlify (`public/_redirects`) and Vercel (`v
 ## Remaining launch requirements
 
 - Register/confirm the dealer account and verify real email delivery and dealer image uploads.
-- Supply actual car assets and all five verified vehicle specifications; see `ASSETS.md`.
-- Replace or license illustrative photography, approve the privacy/terms copy and data retention policy, add CAPTCHA, and test actual YouTube playback.
+- Confirm estimated asking prices, current odometers, title history, equipment and condition; see `ASSETS.md`.
+- Review Venza reference-image use, approve the privacy/terms copy and data retention policy, add CAPTCHA, and test actual YouTube playback.
 - Configure SMTP, deployment domain and authentication redirect URLs.
 - Optionally deploy/configure the AI endpoint. It has not been deployed or tested against an AI provider.
 

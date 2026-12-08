@@ -10,7 +10,7 @@ export default function CarCard({ car }: { car: Car }) {
       <div className="car-image">
         <Link to={`/cars/${car.id}`}>
           <img
-            src={car.images[0] || '/images/hero.jpg'}
+            src={car.images[0] || '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg'}
             alt={`${car.year} ${car.brand} ${car.model}${car.sample ? ' — illustrative sample photo' : ''}`}
             loading="lazy"
           />
@@ -26,6 +26,9 @@ export default function CarCard({ car }: { car: Car }) {
         >
           <Heart size={17} fill={saved.includes(car.id) ? 'currentColor' : 'none'} />
         </button>
+        {car.images[0]?.includes('reference') && (
+          <span className="reference-tag">Model reference</span>
+        )}
         {car.video_id && (
           <Link to={`/cars/${car.id}#video`} className="video-tag">
             <Play size={11} fill="currentColor" /> Video tour
@@ -43,7 +46,10 @@ export default function CarCard({ car }: { car: Car }) {
         <div className="car-specs">
           <span>
             <Gauge size={14} />
-            {(car.mileage / 1000).toFixed(1).replace('.0', '')}k km
+            {car.mileage_display ||
+              (car.mileage === null
+                ? 'Mileage pending'
+                : `${(car.mileage / 1000).toFixed(1).replace('.0', '')}k km`)}
           </span>
           <span>
             <Fuel size={14} />
@@ -57,7 +63,15 @@ export default function CarCard({ car }: { car: Car }) {
         <div className="car-bottom">
           <div>
             <strong>{money(car.price)}</strong>
-            <span>{car.sample ? 'Illustrative price' : 'Asking price'}</span>
+            <span>
+              {car.price === null
+                ? 'Enquire with the dealer'
+                : car.price_is_estimate
+                  ? 'Estimated asking price'
+                  : car.sample
+                    ? 'Illustrative price'
+                    : 'Asking price'}
+            </span>
           </div>
           <Link
             className="circle-link"

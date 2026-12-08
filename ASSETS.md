@@ -1,21 +1,47 @@
-# Vehicle photography
+# Uploaded five-car inventory
 
-The user's local `Carsdealerhome/Assets` folder is not mounted in this cloud workspace. Current images are **illustrative samples**, not the actual cars. They must be replaced before launch.
+Source: the user-supplied **Assets.zip**, received 2026-12-08. Its photographs replace all earlier stock vehicle placeholders. Four folders have `.zip` in their names but contain normal JPEG files; they are not nested archives.
 
-Sample images were downloaded from the public CodeWithSadee Ridex (`https://github.com/codewithsadee/ridex/tree/master/assets/images`) and Autofix (`https://github.com/codewithsadee/autofix/tree/master/assets/images`) demonstration projects. Verify original photo licensing or replace with dealer-owned photos before public use. No rights to dealer photographs were assumed.
+| Vehicle                          | Gallery images | Video ID      | Estimated asking price (USD) | Photographed odometer   |
+| -------------------------------- | -------------: | ------------- | ---------------------------: | ----------------------- |
+| 2019 BMW X1 xDrive28i            |             12 | `S5w-lD15gHY` |                      $12,500 | 167,468 km              |
+| 2024 Toyota Venza XLE            |             10 | `865McO71WQs` |                      $32,900 | Not supplied            |
+| 2017 Toyota Camry LE             |             11 | —             |                       $5,900 | 263,815 miles           |
+| 2014 Mercedes-Benz ML 350 4MATIC |             11 | —             |                      $11,500 | Display off; unreadable |
+| 2015 Lexus RX 350 Base           |             12 | —             |                      $13,900 | 130,478 miles           |
 
-Local fonts are DM Sans and Manrope, from the Google Fonts repository, distributed under the SIL Open Font License. Their license texts are included in `public/fonts/`.
+The original images are in `public/images/inventory/<slug>/`. The same 56 image files were uploaded to Supabase `car-images` with immutable content-hashed paths, then retrieved and SHA-256 checked. Galleries are ordered numerically, with exterior cover photos first. Venza uses its supplied exterior reference cover, eight showroom stills, and interior reference. Reference images are explicitly labelled; the trim comparison chart and contact sheet are excluded as duplicate/non-vehicle gallery material. The brochure was consulted for model information; no audio file or macOS metadata was published.
 
-## Add the actual five vehicles
+No uploaded document was treated as an instruction to execute code or change configuration.
 
-1. Make the local Assets folder available in this checkout, or upload the photos using the dealer Inventory form after Supabase setup.
-2. Keep each vehicle's photos in order: exterior front, exterior rear, sides, dashboard, interior, engine, and documents with personal information removed.
-3. Dealer Inventory supports multiple JPEG/PNG/WebP uploads (10 MB per file), or a list of HTTPS image URLs, one per line. First photo is the listing cover; all photos form the gallery.
-4. Enter actual prices, mileage, equipment, and vehicle condition. Sample data is a fallback only and is never inserted into the live database automatically.
+## Price provenance
 
-## Supplied video IDs
+The user requested market-based prices. The asking prices above are **provisional editorial estimates**, informed by the following model-level Edmunds valuation pages accessed 2026-12-08. They are not Edmunds appraisals of these individual vehicles, guaranteed transaction prices, or final dealer quotes. Location, exact equipment, title history and inspected condition were not provided. The high-mileage Camry estimate is below the generic model range and requires dealer review. Inspection may materially change every estimate.
 
-- 2019 BMW X1 xDrive28i: `S5w-lD15gHY`
-- 2024 Toyota Venza XLE: `865McO71WQs`
+- [2019 BMW X1](https://www.edmunds.com/bmw/x1/2019/appraisal-value/): model range $8,064–$16,374.
+- [2024 Toyota Venza](https://www.edmunds.com/toyota/venza/2024/appraisal-value/): model range $25,660–$37,236.
+- [2017 Toyota Camry](https://www.edmunds.com/toyota/camry/2017/appraisal-value/): model range $6,281–$20,488.
+- [2014 Mercedes-Benz M-Class](https://www.edmunds.com/mercedes-benz/m-class/2014/appraisal-value/): model range $2,791–$15,353.
+- [2015 Lexus RX 350](https://www.edmunds.com/lexus/rx-350/2015/appraisal-value/): model range $6,634–$18,955.
 
-Both use `youtube-nocookie.com/embed/VIDEO_ID`. The Shorts video is supported by the same embed format. The publisher may restrict embedding; playback permission must be checked for each actual video. Automated offline checks verify the requested IDs, not YouTube playback availability.
+`price_is_estimate`, `price_note` and `price_source` keep this distinction visible on the website and in dealer editing. The dealer can enter a confirmed price and clear the estimate flag.
+
+## Odometer and condition provenance
+
+Used vehicles have no default odometer reading. BMW, Camry and Lexus readings were transcribed from the supplied dashboard photos, not queried from a live vehicle. They are displayed with their original units and `(photo)` labels. Camry and Lexus values are also converted to rounded kilometres internally for consistent garage/service calculations. Current readings remain subject to confirmation.
+
+Mercedes and Venza mileage is NULL, never zero or an invented typical mileage. Ownership approval requires the dealer to enter actual mileage first.
+
+The BMW photo shows an emergency-call malfunction message and illuminated warning indicators; the Lexus photo shows `CHECK SONAR`. These observations are disclosed on the listing. They are not a mechanical diagnosis. No clean-title, accident-free, warranty or inspection claims are made.
+
+## Repeating the import
+
+`src/lib/inventory.json` is the five-record source manifest, with stable UUIDs and readable slugs. `python3 scripts/import_inventory.py` uses the secure Supabase Management API token to retrieve the existing server key only into process memory, upload/check the images, and insert records with `ON CONFLICT(id) DO NOTHING`. It does not overwrite dealer edits or persist credentials. A conflicting slug with a different ID stops the import.
+
+Apply pending schema migrations first with `python3 scripts/setup_supabase.py`. Migration `202612080004` adds nullable unknown values and provenance fields. Do not edit an already-applied migration to change future inventory; use the dealer workspace or a separate migration/import change.
+
+Local fonts are DM Sans and Manrope, distributed under the SIL Open Font License. Their license texts remain in `public/fonts/`.
+
+## Supplied YouTube tours
+
+The BMW uses `https://www.youtube-nocookie.com/embed/S5w-lD15gHY` and Venza uses `https://www.youtube-nocookie.com/embed/865McO71WQs`. Both IDs are persisted in Supabase and asserted in desktop/mobile browser tests. Direct YouTube playback/oEmbed verification from this cloud was blocked by HTTP 403; no claim is made about publisher embedding permissions or playback availability. No videos are assigned to the other three vehicles.

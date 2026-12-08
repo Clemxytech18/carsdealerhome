@@ -26,6 +26,7 @@ beforeAll(async () => {
     ),
   );
   await db.exec(readFileSync('supabase/migrations/202612080003_dealer_bootstrap.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/202612080004_unverified_inventory.sql', 'utf8'));
   await db.query('insert into auth.users(id) values($1),($2),($3)', [customer, other, admin]);
   await db.query('insert into public.admin_users values($1)', [admin]);
   const result = await db.query<{ id: string }>(
@@ -188,6 +189,31 @@ describe.sequential('database permissions and ownership lifecycle', () => {
         "insert into auth.users(id,email,email_confirmed_at) values('66666666-6666-6666-6666-666666666666','other@example.invalid',now())",
       );
       expect((await db.query('select * from public.admin_users')).rows).toHaveLength(1);
+    } finally {
+      await db.exec('rollback');
+    }
+  });
+  it('does not approve an ownership claim with an unverified odometer', async () => {
+    await db.exec('begin');
+    try {
+      const vehicle = await db.query<{ id: string }>(
+        "insert into cars(brand,model,year,price,body,engine,fuel,transmission,mileage,seats,color,description) values('Test','Unknown mileage',2024,null,'SUV','Unknown','Petrol','Automatic',null,5,'White','Test') returning id",
+      );
+      const claim = await db.query<{ id: string }>(
+        "insert into ownership_claims(user_id,car_id,purchase_reference) values($1,$2,'test') returning id",
+        [customer, vehicle.rows[0].id],
+      );
+      await db.exec('savepoint before_approval');
+      await as('authenticated', admin, async () => {
+        await expect(
+          db.query('select public.review_ownership($1,true)', [claim.rows[0].id]),
+        ).rejects.toThrow(/verified vehicle mileage/);
+        await db.exec('rollback to savepoint before_approval');
+      });
+      expect(
+        (await db.query('select * from customer_vehicles where car_id=$1', [vehicle.rows[0].id]))
+          .rows,
+      ).toHaveLength(0);
     } finally {
       await db.exec('rollback');
     }

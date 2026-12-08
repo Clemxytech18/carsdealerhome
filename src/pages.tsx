@@ -72,8 +72,8 @@ export function Home() {
           </div>
           <div className="hero-visual">
             <img
-              src="/images/hero.jpg"
-              alt="BMW sports car on an open journey"
+              src="/images/inventory/bmw-x1-2019/78039696_Image_1.jpg"
+              alt="2019 BMW X1 xDrive28i supplied by Clemxod Auto"
               fetchPriority="high"
             />
             <div className="hero-image-label">
@@ -472,7 +472,7 @@ export function Inventory({ savedOnly = false }: { savedOnly?: boolean }) {
 export function CarDetails() {
   const { id } = useParams();
   const { cars, saved, toggleSaved, loading } = useApp();
-  const car = cars.find((c) => c.id === id);
+  const car = cars.find((c) => c.id === id || c.slug === id);
   const [photo, setPhoto] = useState(0);
   useEffect(() => setPhoto(0), [id]);
   if (loading) return <div className="empty-state">Loading vehicle…</div>;
@@ -502,11 +502,13 @@ export function CarDetails() {
           depict the actual vehicle. The video tour was supplied for this model.
         </div>
       )}
+      {car.photo_note && <div className="notice">{car.photo_note}</div>}
+      {car.mileage_note && <div className="notice">{car.mileage_note}</div>}
       <div className="detail-layout">
         <div>
           <div className="gallery-main">
             <img
-              src={car.images[photo] || '/images/hero.jpg'}
+              src={car.images[photo] || '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg'}
               alt={`${car.brand} ${car.model} ${car.sample ? 'illustrative photo' : 'view'} ${photo + 1}`}
             />
             {car.images.length > 1 && (
@@ -526,6 +528,9 @@ export function CarDetails() {
                   <ChevronRight />
                 </button>
               </>
+            )}
+            {car.images[photo]?.includes('reference') && (
+              <span className="photo-reference">Model reference image</span>
             )}
             <span className="photo-count">
               {photo + 1} / {car.images.length} photos
@@ -553,7 +558,14 @@ export function CarDetails() {
             <h2>The details that matter.</h2>
             <div className="detail-specs">
               {[
-                [Gauge, 'Mileage', `${car.mileage.toLocaleString()} km`],
+                [
+                  Gauge,
+                  'Mileage',
+                  car.mileage_display ||
+                    (car.mileage === null
+                      ? 'Awaiting verification'
+                      : `${car.mileage.toLocaleString()} km`),
+                ],
                 [Fuel, 'Fuel type', car.fuel],
                 [Settings2, 'Transmission', car.transmission],
                 [CarFront, 'Engine', car.engine],
@@ -610,8 +622,25 @@ export function CarDetails() {
           )}
         </div>
         <aside className="detail-booking">
-          <span>{car.sample ? 'ILLUSTRATIVE ASKING PRICE' : 'ASKING PRICE'}</span>
+          <span>
+            {car.price_is_estimate
+              ? 'ESTIMATED ASKING PRICE'
+              : car.sample
+                ? 'ILLUSTRATIVE ASKING PRICE'
+                : 'ASKING PRICE'}
+          </span>
           <h2>{money(car.price)}</h2>
+          {car.price_note && <p className="small-print">{car.price_note}</p>}
+          {car.price_source?.startsWith('https://') && (
+            <a
+              className="text-link price-source"
+              href={car.price_source}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Market reference <ArrowUpRight size={13} />
+            </a>
+          )}
           <p>Let’s make your next move a confident one.</p>
           <Link className="button orange" to={`/book?car=${car.id}&type=test-drive`}>
             Book a viewing & test drive <ArrowUpRight size={18} />
@@ -821,7 +850,10 @@ export function About() {
         <p>We believe finding your next car should feel like the start of something good.</p>
       </section>
       <section className="container about-layout">
-        <img src="/images/hero.jpg" alt="A car built for the road ahead" />
+        <img
+          src="/images/inventory/bmw-x1-2019/78039696_Image_1.jpg"
+          alt="A car built for the road ahead"
+        />
         <div>
           <h2>
             A better journey,

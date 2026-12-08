@@ -67,7 +67,7 @@ export function Chat() {
             .filter(
               (c) =>
                 c.status === 'available' &&
-                c.price <= budget &&
+                (!Number.isFinite(budget) || (c.price !== null && c.price <= budget)) &&
                 (!/suv|family/.test(lower) || c.body === 'SUV') &&
                 (!/hybrid/.test(lower) || c.fuel === 'Hybrid'),
             )
@@ -75,7 +75,7 @@ export function Chat() {
           response = results.length
             ? {
                 role: 'assistant',
-                text: `Here are ${results.length} options to explore${Number.isFinite(budget) ? ` within ${money(budget)}` : ''}. ${results.some((c) => c.sample) ? 'These are sample listings; the dealer must confirm actual prices, specifications, and availability.' : 'Confirm availability with the dealer.'} What matters most: space, fuel economy, or a particular brand?`,
+                text: `Here are ${results.length} options to explore${Number.isFinite(budget) ? ` within ${money(budget)}` : ''}. ${results.some((c) => c.sample) ? 'These are sample listings; the dealer must confirm actual prices, specifications, and availability.' : 'Confirm availability with the dealer. Prices marked as estimates need dealer approval.'} What matters most: space, fuel economy, or a particular brand?`,
                 cars: results,
               }
             : {
@@ -152,7 +152,7 @@ export function Chat() {
             <div ref={end} />
           </div>
           <div className="chat-suggestions">
-            {['SUV under $40k', 'Book a test drive', 'Contact dealer'].map((s) => (
+            {['Show me SUVs', 'Book a test drive', 'Contact dealer'].map((s) => (
               <button key={s} onClick={() => send(s)} disabled={busy}>
                 {s}
               </button>

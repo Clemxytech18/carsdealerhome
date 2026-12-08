@@ -5,15 +5,15 @@
 - GitHub target: `Clemxytech18/carsdealerhome`, production branch `main`.
 - Vercel configuration: Vite, Node 22, `npm ci`, `npm run build`, output `dist`, deep-link rewrites, and standard response headers.
 - Browser-public Supabase URL and publishable key are included as defaults. This key is intended for browser bundles and **cannot administer the database**. No service-role key, account token, `.env.local`, or database password is committed.
-- GitHub Actions validates the build and the 16 domain/database tests and four migration-runner safety checks on pushes to main and pull requests.
+- GitHub Actions validates the build and the 18 domain/database tests and four migration-runner safety checks on pushes to main and pull requests.
 - Database and storage migrations are in `supabase/migrations`. The core migration passes local PostgreSQL RLS/lifecycle checks.
 
 ## Hosted state last verified
 
 Verified on **2026-12-08**:
 
-- All three migrations are applied and recorded: initial schema, image storage, and confirmed-dealer bootstrap.
-- Seven application tables have RLS enabled. Public inventory returns HTTP 200; the inventory is currently empty.
+- All four migrations are applied and recorded: initial schema, image storage, confirmed-dealer bootstrap, and inventory provenance.
+- Seven application tables have RLS enabled. Public inventory returns HTTP 200; the inventory contains five cars with 56 uploaded gallery images.
 - Anonymous requests cannot read customer bookings/garage data or the private admin table.
 - `car-images` is public for viewing, with dealer-only writes and a 10 MB JPEG/PNG/WebP upload limit.
 - Hosted SQL smoke tests passed for guest booking privacy, customer isolation, dealer-only ownership approval, mileage progression, and service completion/history. Fixture counts before and after match: everything rolled back.
@@ -36,11 +36,11 @@ The project API and Management API are now reachable from this environment. The 
 1. Import the existing GitHub repository into the intended Vercel team, use `main`, and keep the included Vite/Node 22 configuration. If already linked, reuse the existing project.
 2. Set Supabase Authentication Site URL to the **actual** production URL and add exact `/auth` and `/dashboard` production redirects. Retain only trusted development redirects.
 3. Configure production SMTP. Register and confirm the designated dealer email, then open `/admin`.
-4. Add actual cars, real gallery photos, and confirmed prices. Current repository photos are illustrative and require replacement or licensing before a customer launch.
+4. Review the five uploaded vehicles. Confirm estimated prices, current mileage, actual equipment and condition. Venza reference imagery is labelled; see ASSETS.md.
 5. Verify real browser signup, confirmation/reset email, sign-in, image upload, guest booking, dealer confirmation, ownership claims, mileage updates, and servicing against the deployed app.
 
 No Vercel project or deployment has been created by this task.
 
 ## AI and launch requirements
 
-The concierge currently uses explicitly labelled guided catalogue mode. AI mode requires a server-side provider key in **Supabase Edge Function secrets**, deployment of `car-concierge`, a `SITE_ORIGIN` matching the actual production URL, and a generated `CHAT_RATE_SALT`; see README.md. Do not put provider secrets in Vercel `VITE_` variables or GitHub source. Enable the AI frontend flag only after the endpoint works. Production SMTP, CAPTCHA/anti-abuse controls, final privacy wording, actual vehicle assets, and video playback checks remain launch requirements.
+The concierge currently uses explicitly labelled guided catalogue mode. AI mode requires a server-side provider key in **Supabase Edge Function secrets**, deployment of `car-concierge`, a `SITE_ORIGIN` matching the actual production URL, and a generated `CHAT_RATE_SALT`; see README.md. Do not put provider secrets in Vercel `VITE_` variables or GitHub source. Enable the AI frontend flag only after the endpoint works. Production SMTP, CAPTCHA/anti-abuse controls, final privacy wording, verified vehicle condition/pricing/mileage, and video playback checks remain launch requirements.
