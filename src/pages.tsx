@@ -26,6 +26,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import CarCard from './components/CarCard';
+import VideoCarousel from './components/VideoCarousel';
 import { useApp } from './lib/context';
 import { dealer, emptyFilters, filterCars, money, services, type Filters } from './lib/data';
 export function Home() {
@@ -70,30 +71,7 @@ export function Home() {
               </div>
             </div>
           </div>
-          <div className="hero-visual">
-            <img
-              src="/images/inventory/bmw-x1-2019/78039696_Image_1.jpg"
-              alt="2019 BMW X1 xDrive28i supplied by Clemxod Auto"
-              fetchPriority="high"
-            />
-            <div className="hero-image-label">
-              <span className="live-dot" /> A LITTLE FREEDOM. A LOT OF POSSIBILITY.
-            </div>
-            <div className="floating-card">
-              <span className="floating-icon">
-                <ShieldCheck size={26} />
-              </span>
-              <div>
-                <strong>Confidence comes standard.</strong>
-                <span>Explore. Ask. Test drive. Decide.</span>
-              </div>
-              <ArrowUpRight size={19} />
-            </div>
-            <div className="image-counter">
-              <span>THE ROAD AHEAD</span>
-              <i />
-            </div>
-          </div>
+          <VideoCarousel />
         </div>
       </section>
       <section className="container search-section">
@@ -952,8 +930,9 @@ export function Legal({ privacy = false }: { privacy?: boolean }) {
           <p>
             If AI concierge mode is enabled, chat messages are sent to the configured AI provider
             through a server function. Do not share passwords, payment details, or sensitive
-            personal information in chat. YouTube tours load third-party embedded content when you
-            visit a tour page.
+            personal information in chat. YouTube tours load third-party embedded content on the
+            homepage and vehicle tour pages. Homepage videos autoplay muted and loop. Use the player
+            controls to pause or adjust sound.
           </p>
           <h2>Your choices</h2>
           <p>

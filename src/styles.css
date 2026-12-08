@@ -12,15 +12,15 @@
 }
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #222822;
+  color: #10243c;
   background: #fff;
   font-synthesis: none;
-  --orange: #df6036;
-  --ink: #232a24;
-  --muted: #7d8079;
-  --cream: #f7f7f2;
-  --line: #e7e8e1;
-  --green: #50664d;
+  --orange: #b99755;
+  --ink: #10243c;
+  --muted: #64748b;
+  --cream: #f7f6f2;
+  --line: #e1e5eb;
+  --green: #304e70;
 }
 * {
   box-sizing: border-box;

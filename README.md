@@ -20,7 +20,7 @@ The supplied browser-public project URL and publishable key are configured as pr
 npm run build
 npm test             # 8 domain checks + 10 local PostgreSQL permission/lifecycle checks
 python3 -m unittest discover -s scripts -p 'test_*.py' # 4 migration safety checks
-npm run test:e2e     # 18 desktop/mobile browser checks; start dev server first
+npm run test:e2e     # 22 desktop/mobile browser checks; start dev server first
 ```
 
 Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePath in `playwright.config.ts` if your local browser lives elsewhere. Database checks run in PGlite with Supabase-style auth roles; they validate core SQL and RLS locally, not the hosted Supabase environment or managed Storage.
@@ -81,3 +81,9 @@ SPA fallback files are included for Netlify (`public/_redirects`) and Vercel (`v
 - Optionally deploy/configure the AI endpoint. It has not been deployed or tested against an AI provider.
 
 Files here live in the cloud checkout `/workspace/carsdealerhome`. This task does not mount or modify a folder on your personal computer. See `DEPLOYMENT.md` for publishing status and remaining account access requirements.
+
+## Branding and homepage tours
+
+The site uses deep navy (`#10243c`), warm gold (`#b99755`) and ivory (`#f7f6f2`) across public pages, accounts, dealer tools and chat. `src/theme.css` owns the brand treatment.
+
+`VideoCarousel.tsx` replaces the homepage still image with the two supplied YouTube tours. Previous/next arrows, direct slide selection and left/right keyboard navigation wrap between the BMW and Venza. Only the active iframe exists. Each player requests muted inline autoplay and loops using `loop=1` plus `playlist=VIDEO_ID`; native controls allow sound/pause/fullscreen. A blocked network shows the car poster, a YouTube link and retry control. Browser or publisher restrictions can still prevent autoplay/playback. Automated tests validate controls, URL parameters and blocked-network recovery, not actual third-party playback permissions. No new video is invented for the other cars.

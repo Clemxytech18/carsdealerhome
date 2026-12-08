@@ -1,0 +1,1213 @@
+/* Clemxod Auto — navy for trust, gold for distinction, ivory for breathing room. */
+:root {
+  --navy: #10243c;
+  --navy-deep: #091729;
+  --gold: #b99755;
+  --gold-light: #e6cc92;
+  --slate: #52657d;
+  --ivory: #f7f6f2;
+  --shadow: 0 14px 45px #10243c0b;
+}
+body {
+  background: #fcfcfd;
+  color: var(--navy);
+}
+p {
+  color: #667387;
+}
+h1 em {
+  color: #8f7139;
+}
+h2 > span {
+  color: #718095;
+}
+a,
+button {
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+input,
+select,
+textarea {
+  color: var(--navy);
+  border-color: #d9dfe8;
+}
+label {
+  color: #455871;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #95783f;
+  box-shadow: 0 0 0 3px #b997551c;
+}
+.topbar {
+  background: var(--navy);
+  color: #d4deea;
+  letter-spacing: 0.3px;
+}
+.topbar svg {
+  color: var(--gold-light);
+}
+.top-divider {
+  background: #ffffff25;
+}
+.header {
+  border-bottom-color: #e4e8ee;
+}
+.logo {
+  letter-spacing: -1.1px;
+  color: var(--navy);
+}
+.logo-icon {
+  background: var(--navy);
+  color: var(--gold-light);
+  border: 1px solid #b9975540;
+}
+.logo i {
+  background: var(--gold);
+}
+.nav a {
+  color: #4e6076;
+}
+.nav a.active {
+  color: #8e6c2e;
+}
+.nav a:hover {
+  color: #8e6c2e;
+}
+.nav a.active:after {
+  background: var(--gold);
+}
+.button {
+  border-radius: 6px;
+  letter-spacing: 0.1px;
+}
+.button.orange {
+  background: linear-gradient(115deg, #e2c88d, #c6a364);
+  color: var(--navy-deep);
+  box-shadow: 0 5px 14px #b9975522;
+}
+.button.orange:hover {
+  background: #ebd3a2;
+  box-shadow: 0 7px 20px #b9975540;
+}
+.button.dark {
+  background: var(--navy);
+}
+.button.dark:hover {
+  background: #203c5e;
+}
+.button.outline {
+  border-color: #d4dce7;
+  background: #ffffff70;
+}
+.button.outline:hover {
+  border-color: #a48a59;
+  background: #f7f3e9;
+}
+.text-button,
+.text-link {
+  color: #304e70;
+}
+.text-button:hover,
+.text-link:hover {
+  color: #8e6c2e;
+}
+.hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 90% 20%, #29476a55, transparent 58%),
+    linear-gradient(120deg, #091729, #132c49);
+  padding: 54px 0 82px;
+}
+.hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 60%,
+    #ffffff02 60%,
+    #ffffff02 60.15%,
+    transparent 60.15%
+  );
+}
+.hero-grid {
+  position: relative;
+  grid-template-columns: 0.94fr 1.12fr;
+  gap: 62px;
+}
+.hero-copy {
+  padding: 0;
+}
+.hero .eyebrow {
+  color: #e2cc9c;
+  letter-spacing: 1.7px;
+}
+.orange-line {
+  background: var(--gold);
+}
+.hero h1 {
+  color: #fff;
+  font-weight: 600;
+  font-size: 60px;
+  letter-spacing: -3.6px;
+  margin: 25px 0;
+}
+.hero h1 em {
+  color: var(--gold-light);
+}
+.hero h1 svg {
+  stroke: #b99755;
+  opacity: 0.75;
+}
+.hero-copy > p {
+  color: #b7c6d8;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.hero-buttons {
+  gap: 25px;
+  margin-top: 30px;
+}
+.hero-buttons .button {
+  padding: 16px 21px;
+}
+.hero-buttons .text-button {
+  color: #e1e8f1;
+  font-size: 11px;
+}
+.hero-buttons .text-button:hover {
+  color: var(--gold-light);
+}
+.hero-trust {
+  border-top: 1px solid #ffffff17;
+  padding-top: 24px;
+  margin-top: 30px;
+  gap: 12px;
+}
+.hero-trust > svg {
+  color: #d1b374;
+}
+.hero .trust-title {
+  color: #f0f3f7;
+  font-weight: 500;
+  font-size: 10px;
+}
+.hero-trust > div > span {
+  color: #95a9c2;
+  font-size: 9px;
+}
+.video-carousel {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 13px;
+  border: 1px solid #b9975550;
+  background: #0c1c30;
+  box-shadow: 0 24px 60px #00000030;
+  position: relative;
+  outline-offset: 6px;
+}
+.tour-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 19px;
+  background: #142b44;
+  font-size: 7px;
+  letter-spacing: 1.35px;
+  color: #d9bf87;
+  gap: 12px;
+}
+.tour-topline > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tour-live {
+  color: #a6bad2 !important;
+  font-size: 6px;
+  white-space: nowrap;
+}
+.tour-live i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d5bd8a;
+}
+.tour-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background-size: cover;
+  background-position: center;
+}
+.hero-tour-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+.tour-caption {
+  padding: 22px 22px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tour-kicker {
+  display: block;
+  font-size: 7px;
+  color: #91a7c2;
+  letter-spacing: 1.1px;
+  margin-bottom: 9px;
+}
+.tour-caption h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin-bottom: 9px;
+}
+.tour-caption a {
+  font-size: 9px;
+  color: var(--gold-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour-arrows {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.tour-arrows button {
+  height: 35px;
+  width: 35px;
+  border: 1px solid #64809e60;
+  color: #e1c68d;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.tour-arrows button:last-child {
+  background: #d9bc7f;
+  color: var(--navy);
+  border-color: #d9bc7f;
+}
+.tour-arrows button:hover {
+  background: #f3deb4;
+  color: var(--navy);
+  border-color: #f3deb4;
+  transform: translateY(-2px);
+}
+.tour-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 22px;
+  border-top: 1px solid #ffffff12;
+  padding: 12px 0;
+}
+.tour-pagination {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.tour-pagination > span {
+  font-size: 9px;
+  color: #e7cf9e;
+  letter-spacing: 1px;
+}
+.tour-pagination i {
+  font-style: normal;
+  color: #7189a6;
+  font-size: 8px;
+}
+.tour-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tour-pagination button {
+  padding: 8px 3px;
+  display: flex;
+}
+.tour-pagination button span {
+  height: 2px;
+  width: 17px;
+  background: #36516f;
+  border-radius: 3px;
+}
+.tour-pagination button[aria-pressed='true'] span {
+  background: #d9bc7f;
+  width: 28px;
+}
+.tour-bottom > a {
+  font-size: 8px;
+  color: #8fa6c0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tour-bottom > a:hover {
+  color: #e6cc92;
+}
+.tour-playback-note {
+  font-size: 7px;
+  color: #8a9eb7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px 13px;
+  line-height: 1.5;
+}
+.search-panel {
+  border-color: #e2e6ed;
+  box-shadow: var(--shadow);
+  padding: 25px 29px;
+}
+.search-heading > svg {
+  color: #8f7139;
+}
+.search-heading > span {
+  color: #78879a;
+}
+.quick-search select {
+  background: #f2f5f9;
+  color: #3b506b;
+}
+.brand-section {
+  border-bottom-color: #e4e8ef;
+}
+.brand-section > span {
+  color: #718098;
+}
+.brand-list {
+  color: #596c84;
+}
+.brand-list .bmw {
+  border-color: #8c9aab;
+}
+.section-heading .eyebrow,
+.eyebrow {
+  color: #907139;
+  letter-spacing: 1.5px;
+}
+.inventory-tabs {
+  border-bottom-color: #dfe5ee;
+}
+.inventory-tabs > a,
+.inventory-tabs > button {
+  color: #6a7c94;
+}
+.inventory-tabs .active {
+  color: var(--navy);
+}
+.inventory-tabs .active:after {
+  background: var(--gold);
+}
+.inventory-tabs .active span {
+  background: #edf1f7;
+  color: #536985;
+}
+.inventory-note {
+  color: #6f8197;
+}
+.live-dot {
+  background: #ad915a;
+}
+.car-card {
+  border-color: #e1e6ed;
+  box-shadow: 0 3px 10px #10243c03;
+}
+.car-card:hover {
+  border-color: #c4ad80;
+  box-shadow: 0 15px 35px #10243c13;
+  transform: translateY(-5px);
+}
+.car-title {
+  color: #10243c;
+  font-weight: 700;
+}
+.car-tag {
+  background: #fffaf0ed;
+  color: #75603a;
+}
+.car-eyebrow,
+.sample-label {
+  color: #738399;
+}
+.car-specs {
+  color: #62748b;
+  border-bottom-color: #e3e8ef;
+}
+.car-specs svg {
+  color: #9b814c;
+}
+.save-button {
+  color: #344f70;
+}
+.save-button.is-saved {
+  color: #97783d;
+}
+.car-bottom strong {
+  color: #10243c;
+}
+.car-bottom > div > span {
+  color: #8c784f;
+}
+.circle-link {
+  color: #8a6b31;
+  border-color: #ded4bd;
+  background: #fbf8f1;
+}
+.circle-link:hover {
+  background: var(--navy);
+  color: #e5cd99;
+  border-color: var(--navy);
+}
+.sample-note {
+  color: #7e8b9e;
+}
+.video-tag {
+  background: #10243cbd;
+}
+.value-section {
+  border-top-color: #e3e8ef;
+}
+.value-grid {
+  gap: 28px;
+}
+.value-grid > a {
+  border: 1px solid #e2e7ee;
+  border-radius: 12px;
+  padding: 28px;
+  background: #fff;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.value-grid > a:hover {
+  transform: translateY(-4px);
+  border-color: #cfbd96;
+  box-shadow: var(--shadow);
+}
+.feature-icon {
+  background: #f3eee3;
+  color: #8c6c33;
+  border: 1px solid #e8dfcb;
+}
+.value-grid h3 {
+  font-size: 16px;
+}
+.value-grid h3 > svg {
+  color: #987d48;
+}
+.value-grid p {
+  color: #67778c;
+}
+.value-grid .text-link {
+  color: #3a5676;
+}
+.garage-banner {
+  background: radial-gradient(ellipse at top right, #344d6c, transparent 75%), #112840;
+  border: 1px solid #233e5e;
+  position: relative;
+}
+.garage-banner > .eyebrow,
+.garage-banner > div > .eyebrow {
+  color: #d6bc85;
+}
+.garage-banner > div > h2 {
+  color: #fff;
+}
+.garage-banner > div > p {
+  color: #aebed2;
+}
+.garage-banner > div > .button.dark {
+  background: #e1c88f;
+  color: var(--navy);
+}
+.garage-preview {
+  background: #fffdf7;
+  box-shadow: 0 16px 35px #06132628;
+  border-color: #f3ead7;
+}
+.preview-top {
+  color: #405873;
+}
+.preview-top > svg {
+  color: #9b7e47;
+}
+.preview-service strong {
+  color: var(--navy);
+}
+.preview-stats span {
+  color: #778398;
+}
+.preview-stats strong {
+  color: #3d526c;
+}
+.garage-banner .service-art {
+  background: #fffdf7;
+  border-radius: 12px;
+  padding: 15px;
+}
+.final-cta h2 {
+  color: var(--navy);
+}
+.final-cta p {
+  color: #728098;
+}
+footer {
+  background: #0b1c30;
+  border-top: 3px solid #b99755;
+  color: #d9e2ed;
+}
+footer .logo {
+  color: #fff;
+}
+footer .logo-icon {
+  background: #17304e;
+}
+footer .footer-top p {
+  color: #9aacbf;
+}
+footer .footer-top h4 {
+  color: #d9be86;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+footer .footer-top > div > a:not(.logo) {
+  color: #a7b8cc;
+}
+footer .footer-top > div > a:hover {
+  color: #e5cb92;
+}
+footer .footer-contact > a {
+  color: #f2e6ca !important;
+}
+footer .footer-contact > span {
+  color: #90a5be;
+}
+.footer-bottom {
+  border-color: #ffffff12;
+  color: #7e94af;
+}
+.footer-contact {
+  border-color: #ffffff12;
+}
+.page-intro {
+  background: transparent;
+}
+.page-intro h1,
+.detail-header h1 {
+  color: var(--navy);
+}
+.breadcrumb {
+  color: #7c8aa0;
+}
+.breadcrumb a {
+  color: #94763d;
+}
+.filters {
+  background: white;
+  border-color: #e0e6ee;
+}
+.filters-title {
+  border-color: #e0e6ee;
+}
+.filters select,
+.search-input {
+  background: #f2f5f9;
+}
+.filter-help {
+  background: #eef2f7;
+}
+.filter-help > svg {
+  color: #9d8148;
+}
+.filter-help p {
+  color: #677a92;
+}
+.filters-title strong {
+  color: var(--navy);
+}
+.result-count span {
+  color: #7f8ca0;
+}
+.detail-booking,
+.form-card {
+  border-color: #e0e6ee;
+  box-shadow: var(--shadow);
+}
+.detail-booking > span {
+  color: #8d7139;
+}
+.detail-specs svg {
+  color: #9d8148;
+}
+.detail-specs span {
+  color: #6d7e94;
+}
+.detail-specs strong {
+  color: #233c5a;
+}
+.feature-list span {
+  color: #5c7089;
+}
+.feature-list svg {
+  color: #9b8048;
+}
+.booking-reasons span {
+  color: #637a95;
+}
+.booking-reasons svg {
+  color: #9a7e46;
+}
+.detail-block {
+  border-color: #e0e6ee;
+}
+.small-print {
+  color: #708097 !important;
+}
+.notice {
+  background: #fbf7ed;
+  border-color: #e9ddc3;
+  color: #806a3d;
+}
+.reference-tag,
+.photo-reference {
+  background: #f8efd9;
+  color: #7e632c;
+}
+.service-card,
+.accessory-card {
+  background: white;
+  border-color: #e0e6ee;
+  box-shadow: 0 4px 20px #10243c04;
+}
+.service-card:hover {
+  border-color: #cdb78c;
+}
+.service-number {
+  color: #b99d69;
+}
+.service-price {
+  color: #8c7445;
+}
+.contact-grid article {
+  background: #eff3f8;
+  border: 1px solid #e2e7ef;
+}
+.contact-grid svg {
+  color: #9a7c41;
+}
+.contact-grid p,
+.contact-grid a {
+  color: #5d728e;
+}
+.booking-step > span {
+  background: #f3eddf;
+  color: #8e7039;
+}
+.booking-contact {
+  border-color: #e1e7ef;
+}
+.booking-contact a {
+  color: #3e5d83;
+}
+.auth-switch {
+  color: #657a95;
+}
+.auth-switch button {
+  color: #8f7139;
+}
+.dashboard-stats > div {
+  background: white;
+  border-color: #e0e6ee;
+}
+.dashboard-stats svg {
+  color: #a1854e;
+}
+.dashboard-stats span {
+  color: #6c809a;
+}
+.garage-vehicle,
+.booking-list > article,
+.admin-inventory article,
+.admin-records article {
+  background: white;
+  border-color: #e0e6ee;
+}
+.empty-state > svg {
+  color: #a18650;
+}
+.chat-toggle,
+.chat-header {
+  background: var(--navy);
+}
+.chat-toggle {
+  border: 1px solid #b9975560;
+  box-shadow: 0 12px 32px #10243c24;
+}
+.chat-toggle-icon,
+.chat-avatar {
+  background: #263e5b;
+  color: #e1c98f;
+}
+.chat-toggle > span > span {
+  color: #a8b9ce;
+}
+.chat-toggle > svg {
+  color: #e1c88e;
+}
+.chat-toggle i {
+  background: #d3b476;
+}
+.chat-panel {
+  border-color: #d8e0eb;
+  box-shadow: 0 20px 65px #081b3533;
+}
+.chat-header div > span {
+  color: #a8bbd1;
+}
+.chat-message {
+  background: #f0f4f9;
+}
+.chat-message.user {
+  background: #f7efdd;
+}
+.chat-message p {
+  color: #455e7c;
+}
+.chat-car span {
+  color: #6b7f98;
+}
+.chat-car strong {
+  color: var(--navy);
+}
+.chat-suggestions button {
+  border-color: #d4dce7;
+  color: #526b8b;
+}
+.chat-suggestions button:hover {
+  background: #f6efdf;
+  border-color: #d7c79e;
+}
+.chat-links {
+  color: #7f652f;
+}
+.chat-input button {
+  color: #93733a;
+}
+.chat-disclaimer {
+  color: #8190a5;
+}
+.toast {
+  background: #153453;
+  color: white;
+  border: 1px solid #b9975540;
+}
+.skip-link {
+  background: var(--navy);
+  color: #fff;
+}
+@media (min-width: 1500px) {
+  .hero h1 {
+    font-size: 67px;
+  }
+  .hero-grid {
+    gap: 75px;
+  }
+  .tour-caption {
+    padding: 25px;
+  }
+  .tour-caption h2 {
+    font-size: 24px;
+  }
+  .tour-topline {
+    padding: 18px 23px;
+  }
+}
+@media (max-width: 1150px) {
+  .hero h1 {
+    font-size: 49px;
+  }
+  .hero-grid {
+    gap: 35px;
+  }
+  .tour-caption {
+    padding: 18px;
+  }
+  .tour-caption h2 {
+    font-size: 17px;
+  }
+  .tour-kicker {
+    font-size: 6px;
+  }
+  .tour-topline {
+    padding: 14px 16px;
+    letter-spacing: 1px;
+  }
+  .tour-live {
+    font-size: 5px;
+  }
+  .tour-bottom {
+    margin: 0 18px;
+  }
+  .hero-buttons {
+    gap: 17px;
+  }
+  .hero-buttons .button {
+    padding: 15px 17px;
+  }
+  .hero-buttons .text-button {
+    font-size: 10px;
+  }
+  .value-grid {
+    gap: 20px;
+  }
+  .value-grid > a {
+    padding: 24px;
+  }
+  .value-grid h3 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .hero h1 {
+    font-size: 42px;
+  }
+  .hero-grid {
+    gap: 25px;
+  }
+  .hero .eyebrow {
+    font-size: 7px;
+  }
+  .hero-copy > p {
+    font-size: 12px;
+  }
+  .hero-buttons {
+    gap: 16px;
+  }
+  .hero-trust {
+    margin-top: 24px;
+    padding-top: 20px;
+  }
+  .tour-caption {
+    padding: 17px 15px 14px;
+    gap: 8px;
+  }
+  .tour-caption h2 {
+    font-size: 15px;
+  }
+  .tour-arrows {
+    gap: 5px;
+  }
+  .tour-arrows button {
+    width: 29px;
+    height: 29px;
+  }
+  .tour-arrows svg {
+    width: 17px;
+  }
+  .tour-kicker {
+    letter-spacing: 0.5px;
+    font-size: 5px;
+  }
+  .tour-topline {
+    padding: 13px;
+    font-size: 6px;
+  }
+  .tour-live {
+    display: none !important;
+  }
+  .tour-bottom {
+    margin: 0 15px;
+  }
+  .tour-pagination {
+    gap: 10px;
+  }
+  .tour-bottom > a {
+    font-size: 7px;
+  }
+  .tour-playback-note {
+    font-size: 6px;
+  }
+  .value-grid > a {
+    padding: 20px;
+  }
+  .value-grid h3 {
+    font-size: 13px;
+  }
+  .value-grid p {
+    font-size: 10px;
+  }
+}
+@media (max-width: 640px) {
+  .hero {
+    padding: 34px 0 60px;
+  }
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .hero h1 {
+    font-size: 47px;
+    letter-spacing: -2.8px;
+  }
+  .hero .eyebrow {
+    font-size: 8px;
+  }
+  .hero-buttons {
+    gap: 20px;
+  }
+  .hero-copy > p {
+    font-size: 12px;
+  }
+  .hero-trust {
+    padding-top: 20px;
+    margin-top: 25px;
+  }
+  .hero .trust-title {
+    font-size: 10px;
+  }
+  .hero-trust > div > span {
+    font-size: 8px;
+  }
+  .hero-trust > svg {
+    width: 23px;
+  }
+  .video-carousel {
+    border-radius: 10px;
+  }
+  .tour-topline {
+    padding: 14px 16px;
+    font-size: 6px;
+    letter-spacing: 1.2px;
+  }
+  .tour-live {
+    display: flex !important;
+    font-size: 5px;
+  }
+  .tour-caption {
+    padding: 19px 17px 16px;
+  }
+  .tour-caption h2 {
+    font-size: 18px;
+  }
+  .tour-kicker {
+    font-size: 6px;
+    letter-spacing: 0.7px;
+  }
+  .tour-caption a {
+    font-size: 9px;
+  }
+  .tour-arrows {
+    gap: 7px;
+  }
+  .tour-arrows button {
+    width: 33px;
+    height: 33px;
+  }
+  .tour-bottom {
+    margin: 0 17px;
+    padding: 11px 0;
+  }
+  .tour-bottom > a {
+    font-size: 8px;
+  }
+  .tour-playback-note {
+    font-size: 7px;
+    padding-bottom: 13px;
+  }
+  .search-panel {
+    padding: 20px 18px;
+  }
+  .value-grid {
+    gap: 15px;
+  }
+  .value-grid > a {
+    padding: 23px 22px 23px 78px;
+    min-height: 142px;
+  }
+  .value-grid .feature-icon {
+    left: 22px;
+    top: 24px;
+  }
+  .value-grid h3 {
+    font-size: 15px;
+    margin-top: 1px;
+  }
+  .value-grid p {
+    font-size: 11px;
+  }
+  .footer-contact {
+    border-color: #ffffff14;
+  }
+  .logo-icon {
+    border-radius: 7px;
+  }
+  .garage-preview h3 {
+    color: var(--navy);
+  }
+  .header-actions .account-button {
+    border: 1px solid #263e5b;
+  }
+  .chat-toggle-icon {
+    background: none;
+  }
+  .nav.open {
+    border-bottom-color: #dfe6ef;
+  }
+  .footer-top .logo-icon {
+    background: #18314e;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-card:hover,
+  .value-grid > a:hover,
+  .tour-arrows button:hover {
+    transform: none;
+  }
+}
+
+.tour-caption > div:first-child {
+  min-width: 0;
+}
+.tour-arrows button {
+  width: 40px;
+  height: 40px;
+}
+.tour-pagination button {
+  min-width: 28px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .tour-arrows button {
+    width: 44px;
+    height: 44px;
+  }
+  .tour-caption h2 {
+    font-size: 17px;
+  }
+  .tour-arrows {
+    gap: 6px;
+  }
+}
+.tour-unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(100deg, #061426d9, #112c45bb);
+  gap: 10px;
+  color: #fff;
+  text-align: center;
+  padding: 18px;
+}
+.tour-unavailable > span {
+  width: 45px;
+  height: 45px;
+  border: 1px solid #e1c88b70;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #e1c88b;
+  margin-bottom: 1px;
+}
+.tour-unavailable > strong {
+  font-family: Manrope, sans-serif;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  font-weight: 600;
+}
+.tour-unavailable > p {
+  font-size: 10px;
+  color: #b9c9dd;
+}
+.tour-unavailable > a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 10px;
+  color: #e6cf9d;
+}
+.tour-unavailable > button {
+  font-size: 9px;
+  color: #c2d0e1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 5px;
+}
+.chat-widget {
+  right: 18px;
+  bottom: 20px;
+}
+.chat-toggle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  padding: 0;
+  justify-content: center;
+}
+.chat-toggle > span:not(.chat-toggle-icon),
+.chat-toggle > svg {
+  display: none;
+}
+.chat-toggle-icon {
+  background: none;
+  width: auto;
+  height: auto;
+}
+.chat-toggle.opened > svg {
+  display: block;
+}
+.chat-toggle i {
+  right: 9px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+}
+@media (max-width: 640px) {
+  .tour-unavailable {
+    gap: 8px;
+  }
+  .tour-unavailable > span {
+    width: 34px;
+    height: 34px;
+  }
+  .tour-unavailable > span svg {
+    width: 19px;
+  }
+  .tour-unavailable > strong {
+    font-size: 17px;
+  }
+  .tour-unavailable > p {
+    font-size: 9px;
+  }
+  .tour-unavailable > button {
+    padding: 3px;
+  }
+  .tour-unavailable > a {
+    font-size: 9px;
+  }
+}

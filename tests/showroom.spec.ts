@@ -17,11 +17,7 @@ test('home renders, images load and no horizontal overflow', async ({ page }) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  expect(
-    await page
-      .locator('.hero-visual img')
-      .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-  ).toBe(true);
+  await expect(page.locator('.tour-player')).toBeVisible();
   await page
     .locator('img')
     .evaluateAll((imgs: HTMLImageElement[]) => imgs.forEach((i) => (i.loading = 'eager')));
@@ -209,4 +205,66 @@ test('dealer edits preserve price estimates and photo mileage provenance', async
   await expect.poll(() => updated?.price_is_estimate).toBe(true);
   expect(updated?.mileage_display).toBe('167,468 km (photo)');
   expect(updated?.price_source).toBe('https://www.edmunds.com/bmw/x1/2019/appraisal-value/');
+});
+
+test('home video carousel autoplays muted, loops each tour and wraps in both directions', async ({
+  page,
+}) => {
+  // Exercise our carousel, not third-party network or YouTube playback permissions.
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><html><body style="margin:0;background:#091729;color:#b99755;display:grid;place-items:center;height:100vh;font:14px sans-serif">YouTube player test fixture</body></html>',
+    }),
+  );
+  await page.goto('/');
+  const region = page.getByRole('region', { name: 'Featured vehicle tours' });
+  const frame = region.locator('iframe');
+  await expect(frame).toHaveCount(1);
+  for (const id of ['S5w-lD15gHY', '865McO71WQs']) {
+    await expect(frame).toHaveAttribute('src', new RegExp('/embed/' + id + '\\?'));
+    const src = new URL((await frame.getAttribute('src'))!);
+    expect(src.searchParams.get('autoplay')).toBe('1');
+    expect(src.searchParams.get('mute')).toBe('1');
+    expect(src.searchParams.get('loop')).toBe('1');
+    expect(src.searchParams.get('playlist')).toBe(id);
+    expect(src.searchParams.get('playsinline')).toBe('1');
+    expect(src.searchParams.get('controls')).toBe('1');
+    await region.getByRole('button', { name: 'Next car video', exact: true }).click();
+  }
+  await expect(frame).toHaveAttribute('title', '2019 BMW X1 xDrive28i — video tour');
+  await region.getByRole('button', { name: 'Previous car video', exact: true }).click();
+  await expect(frame).toHaveAttribute('title', '2024 Toyota Venza XLE — video tour');
+  await expect(region.getByRole('link', { name: 'Explore this vehicle' })).toHaveAttribute(
+    'href',
+    '/cars/toyota-venza-2024',
+  );
+  await region.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(frame).toHaveAttribute('title', '2019 BMW X1 xDrive28i — video tour');
+  await region.getByRole('button', { name: 'Show 2024 Toyota Venza XLE video' }).click();
+  await expect(frame).toHaveCount(1);
+  await expect(
+    region.getByRole('button', { name: 'Show 2024 Toyota Venza XLE video' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});
+
+test('blocked YouTube shows a useful fallback and can retry', async ({ page }) => {
+  await page.route('https://www.youtube-nocookie.com/**', (route) => route.abort('failed'));
+  await page.goto('/');
+  const region = page.getByRole('region', { name: 'Featured vehicle tours' });
+  await expect(region.getByText('YouTube couldn’t load on this connection.')).toBeVisible();
+  await expect(region.getByRole('link', { name: 'Watch on YouTube' })).toHaveAttribute(
+    'href',
+    'https://www.youtube.com/watch?v=S5w-lD15gHY',
+  );
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: 'Player fixture' }),
+  );
+  await region.getByRole('button', { name: 'Retry video', exact: true }).click();
+  await expect(region.locator('iframe')).toHaveCount(1);
 });
