@@ -1,0 +1,142 @@
+import { test, expect } from '@playwright/test';
+test.beforeEach(async ({ page }) => {
+  await page.route('https://qfbimmkymgdpwwtorekq.supabase.co/**', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'Database unavailable for offline validation' }),
+    }),
+  );
+});
+test('home renders, images load and no horizontal overflow', async ({ page }) => {
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'More than a car. A way forward.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'View all cars' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  expect(
+    await page
+      .locator('.hero-visual img')
+      .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+  ).toBe(true);
+  await page
+    .locator('img')
+    .evaluateAll((imgs: HTMLImageElement[]) => imgs.forEach((i) => (i.loading = 'eager')));
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+  await page.screenshot({ path: `/tmp/clemxod-${test.info().project.name}.png`, fullPage: true });
+});
+test('filters combine budget, engine, brand and reset', async ({ page }, info) => {
+  await page.goto('/cars');
+  await expect(page.locator('.car-card')).toHaveCount(5);
+  if (info.project.name === 'mobile')
+    await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await page.locator('.filters').getByLabel('Make / brand').selectOption('Toyota');
+  await expect(page.locator('.car-card')).toHaveCount(2);
+  await page.locator('.filters').getByLabel('Maximum budget').selectOption('25000');
+  await expect(page.locator('.car-card')).toHaveCount(1);
+  await expect(page.locator('.car-title')).toHaveText('Toyota Camry SE');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page.locator('.car-card')).toHaveCount(5);
+  await page.getByRole('textbox', { name: 'Search cars' }).fill('BMW');
+  await expect(page.locator('.car-card')).toHaveCount(1);
+});
+test('saved cars persist after reload and can be removed', async ({ page }) => {
+  await page.goto('/cars');
+  await page.getByRole('button', { name: 'Save BMW X1 xDrive28i', exact: true }).click();
+  await page.goto('/saved');
+  await expect(page.locator('.car-card')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('.car-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Unsave BMW X1 xDrive28i' }).click();
+  await expect(page.locator('.car-card')).toHaveCount(0);
+});
+test('both supplied YouTube IDs and contextual booking links', async ({ page }) => {
+  await page.goto('/cars/bmw-x1-2019');
+  await expect(page.locator('iframe')).toHaveAttribute(
+    'src',
+    'https://www.youtube-nocookie.com/embed/S5w-lD15gHY',
+  );
+  await page.getByRole('link', { name: 'Book a viewing & test drive' }).click();
+  await expect(page.locator('select').nth(1)).toHaveValue('bmw-x1-2019');
+  await page.goto('/cars/toyota-venza-2024');
+  await expect(page.locator('iframe')).toHaveAttribute(
+    'src',
+    'https://www.youtube-nocookie.com/embed/865McO71WQs',
+  );
+});
+test('concierge filters recommendations and explains booking', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open car concierge' }).click();
+  await page.getByRole('button', { name: 'SUV under $40k', exact: true }).click();
+  await expect(page.locator('.chat-car')).toHaveCount(2);
+  await expect(page.locator('.chat-messages')).toContainText('sample listings');
+  await page.getByRole('button', { name: 'Book a test drive', exact: true }).click();
+  await expect(page.locator('.chat-messages')).toContainText(
+    'I can’t confirm appointments in chat',
+  );
+});
+test('booking errors never report a successful submission', async ({ page }) => {
+  await page.goto('/book');
+  await page.getByLabel('Your name', { exact: true }).fill('Test Customer');
+  await page.getByLabel('Email address', { exact: true }).fill('test@example.com');
+  const date = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  await page.getByLabel('Preferred date', { exact: true }).fill(date);
+  await page
+    .getByRole('combobox', { name: 'Preferred time', exact: true })
+    .selectOption({ index: 1 });
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Send my request' }).click();
+  await expect(page.getByRole('alert')).toContainText('Database unavailable');
+  await expect(page.getByRole('heading', { name: 'You’re one step closer.' })).toHaveCount(0);
+});
+test('accessory categories, service links, and protected pages', async ({ page }) => {
+  await page.goto('/accessories');
+  await page.getByRole('button', { name: 'Electronics', exact: true }).click();
+  await expect(page.locator('.accessory-card')).toHaveCount(2);
+  await page.goto('/services');
+  await expect(page.locator('.service-card')).toHaveCount(4);
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { name: 'Welcome to My Garage.' })).toBeVisible();
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Dealer access only.' })).toBeVisible();
+});
+
+test('live inventory galleries switch through multiple photos', async ({ page }) => {
+  await page.route('**/rest/v1/cars*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          id: 'gallery-test',
+          brand: 'Toyota',
+          model: 'Gallery fixture',
+          year: 2024,
+          price: 30000,
+          body: 'SUV',
+          engine: '2.5L',
+          fuel: 'Hybrid',
+          transmission: 'Automatic',
+          mileage: 1000,
+          seats: 5,
+          color: 'White',
+          images: ['/images/car-1.jpg', '/images/car-2.jpg', '/images/car-3.jpg'],
+          video_id: null,
+          description: 'Gallery test fixture',
+          features: ['Reverse camera'],
+          status: 'available',
+        },
+      ]),
+    }),
+  );
+  await page.goto('/cars/gallery-test');
+  await expect(page.locator('.gallery-main img')).toHaveAttribute('src', '/images/car-1.jpg');
+  await page.getByRole('button', { name: 'Next photo', exact: true }).click();
+  await expect(page.locator('.gallery-main img')).toHaveAttribute('src', '/images/car-2.jpg');
+  await page.getByRole('button', { name: 'View photo 3', exact: true }).click();
+  await expect(page.locator('.gallery-main img')).toHaveAttribute('src', '/images/car-3.jpg');
+  await expect(page.locator('.photo-count')).toHaveText('3 / 3 photos');
+});

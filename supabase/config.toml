@@ -1,0 +1,3 @@
+project_id = "qfbimmkymgdpwwtorekq"
+[functions.car-concierge]
+verify_jwt = false
