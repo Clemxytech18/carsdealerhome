@@ -18,7 +18,7 @@ The supplied browser-public project URL and publishable key are configured as pr
 
 ```sh
 npm run build
-npm test             # 7 domain checks + 8 local PostgreSQL permission/lifecycle checks
+npm test             # 7 domain checks + 9 local PostgreSQL permission/lifecycle checks
 python3 -m unittest discover -s scripts -p 'test_*.py' # 4 migration safety checks
 npm run test:e2e     # 16 desktop/mobile browser checks; start dev server first
 ```
@@ -29,19 +29,14 @@ Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePa
 
 Project: `https://qfbimmkymgdpwwtorekq.supabase.co`.
 
-1. Use `python3 scripts/setup_supabase.py --check` to inspect and `python3 scripts/setup_supabase.py` to apply migrations through the Management API (requires its domain allowed and an admin token via a hidden prompt or secure environment). Alternatively, in Supabase SQL Editor, run `supabase/migrations/202612080001_initial.sql`, then `202612080002_storage.sql`. Alternatively, authenticate the Supabase CLI and run `supabase link --project-ref qfbimmkymgdpwwtorekq`, then `supabase db push`. These migrations have **not** been applied to the hosted project by this task.
-2. In Authentication → URL configuration, set the production Site URL and allow the local and production `/auth` and `/dashboard` redirect URLs. Enable email/password login. Configure production SMTP for reliable confirmation/reset mail.
-3. Sign up with the intended dealer email and confirm it. In SQL Editor, grant admin access using the actual auth user UUID:
+All three migrations were applied to the hosted project on **2026-12-08**. Seven application tables, RLS, migration history, and the public `car-images` bucket are verified. Do not rerun the initial SQL files manually.
 
-```sql
-insert into public.admin_users(user_id)
-select id from auth.users where lower(email) = 'clement@clemxytech.com'
-on conflict do nothing;
-```
-
-4. Sign in and open `/admin`. Add the real vehicle details and upload the actual photos. **Admin status is never granted by the email string in the frontend**; only the private `admin_users` table authorises it.
-5. Configure the environment network allowlist for `qfbimmkymgdpwwtorekq.supabase.co` to allow live verification from this cloud. The cloud now allows that project hostname. Its public API responds, email signup is enabled, and the database currently reports that `public.cars` is missing. No credentials are missing for public API requests, but the public key cannot apply migrations.
-6. Test a real account, confirmation email, public booking, dealer booking status change, ownership claim and approval, mileage update, service completion, and cross-account data isolation against hosted Supabase before launch.
+1. `python3 scripts/setup_supabase.py --check` inspects the existing project. Running without `--check` applies only pending recorded migrations and verifies schema/Storage. It requires a Management API token from a secure environment variable or hidden prompt; no credentials belong in GitHub source.
+2. Email/password signup and email confirmation are enabled. Local `/auth` and `/dashboard` redirects for `localhost:3000` and `127.0.0.1:3000` are configured. The Site URL remains `http://localhost:3000`; when you deploy later, set it to the actual production URL and add exact production redirects.
+3. Register through the app as **clement@clemxytech.com**, choose your own password, and confirm your email. The first-admin database trigger activates this pre-authorised email **only after confirmation and only while no admin exists**. Other emails and unconfirmed users cannot obtain the role this way. No dealer account or password was created by this task.
+4. Sign in and open `/admin`. Add the real vehicle details and upload the actual photos. Authorisation comes from the private `admin_users` table; the frontend cannot assign its own role.
+5. Custom SMTP is **not configured**. Supabase's built-in email service is restricted and not suitable for production customer email. Configure an SMTP provider in Supabase Authentication before testing customer confirmation/reset email delivery at launch. Do not disable email confirmation to work around delivery problems.
+6. Hosted transactional testing passed for anonymous booking privacy, customer data isolation, dealer-only ownership approval, mileage updates, and service completion/history. `tests/hosted-smoke.sql` creates fixtures and rolls them all back. Public HTTP checks verified that live inventory is accessible, anonymous customer-record queries expose no rows, and the private admin table is denied. Real browser signup/email delivery and dealer photo uploads still need testing with the actual dealer account.
 
 The database starts empty. Live inventory returning zero rows shows an empty showroom. The application uses clearly labelled samples only when no browser key is configured or the live inventory request fails. No fake account, fake booking success, or sample ownership is created.
 
@@ -79,7 +74,7 @@ SPA fallback files are included for Netlify (`public/_redirects`) and Vercel (`v
 
 ## Remaining launch requirements
 
-- Apply migrations and verify the hosted auth/database/Storage flows.
+- Register/confirm the dealer account and verify real email delivery and dealer image uploads.
 - Supply actual car assets and all five verified vehicle specifications; see `ASSETS.md`.
 - Replace or license illustrative photography, approve the privacy/terms copy and data retention policy, add CAPTCHA, and test actual YouTube playback.
 - Configure SMTP, deployment domain and authentication redirect URLs.

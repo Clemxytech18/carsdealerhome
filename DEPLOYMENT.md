@@ -5,12 +5,21 @@
 - GitHub target: `Clemxytech18/carsdealerhome`, production branch `main`.
 - Vercel configuration: Vite, Node 22, `npm ci`, `npm run build`, output `dist`, deep-link rewrites, and standard response headers.
 - Browser-public Supabase URL and publishable key are included as defaults. This key is intended for browser bundles and **cannot administer the database**. No service-role key, account token, `.env.local`, or database password is committed.
-- GitHub Actions validates the build and the 15 domain/database tests on pushes to main and pull requests.
+- GitHub Actions validates the build and the 16 domain/database tests and four migration-runner safety checks on pushes to main and pull requests.
 - Database and storage migrations are in `supabase/migrations`. The core migration passes local PostgreSQL RLS/lifecycle checks.
 
 ## Hosted state last verified
 
-The public Supabase API is reachable. Email/password signup is enabled. Requesting `public.cars` returns `PGRST205` (table missing). The migrations have **not** been applied remotely. Supabase/Vercel account authentication is required for the steps below; the site is not established as live by a source push alone.
+Verified on **2026-12-08**:
+
+- All three migrations are applied and recorded: initial schema, image storage, and confirmed-dealer bootstrap.
+- Seven application tables have RLS enabled. Public inventory returns HTTP 200; the inventory is currently empty.
+- Anonymous requests cannot read customer bookings/garage data or the private admin table.
+- `car-images` is public for viewing, with dealer-only writes and a 10 MB JPEG/PNG/WebP upload limit.
+- Hosted SQL smoke tests passed for guest booking privacy, customer isolation, dealer-only ownership approval, mileage progression, and service completion/history. Fixture counts before and after match: everything rolled back.
+- Email/password signup and confirmation are enabled. Local auth/reset redirects are configured. Site URL remains `http://localhost:3000` because no website deployment has been requested.
+- No dealer account exists yet. Register and confirm **clement@clemxytech.com** in the app; the database will activate the first dealer admin after confirmation. No password was generated or stored.
+- Custom SMTP is not configured. Real customer email delivery and actual dealer image uploads remain unverified.
 
 ## Current publishing scope
 
@@ -20,17 +29,17 @@ The site source and Vercel configuration are pushed to GitHub. The user has expl
 
 Run `python3 scripts/setup_supabase.py --check` to inspect the existing project, then `python3 scripts/setup_supabase.py` to apply pending migrations and verify tables, RLS and Storage. The command reads `SUPABASE_ACCESS_TOKEN` from the process environment or prompts without echo; it never writes the credential to disk or accepts it in arguments. It refuses to overwrite application tables without recognised migration history. A token has not been committed or embedded in this script.
 
-The cloud currently allows the project API hostname but still blocks `api.supabase.com`. The Management API domain must be allowed before this command can run here.
+The project API and Management API are now reachable from this environment. The Management API token is supplied by the secure environment binding; it has not been embedded in source.
 
-## Future deployment through the shared browser
+## Future user-initiated deployment
 
-1. Allow `supabase.com`, `api.supabase.com`, `vercel.com`, and `api.vercel.com` in the running cloud's Internet settings. Allow `chatgpt.com` for the shared browser control service. The requested additions are saved in the environment draft, not automatically applied to the running machine. Keep the project's `qfbimmkymgdpwwtorekq.supabase.co` allowance.
-2. Sign into Supabase in the shared browser. Open the existing project, then SQL Editor. Run `202612080001_initial.sql`, then `202612080002_storage.sql`. These are first-run migrations: do not rerun after success, and do not reset an existing database.
-3. In Vercel, import the existing GitHub repository into the intended team, use `main`, and deploy with the included configuration. No paid upgrade or new subscription is required by the source configuration. If the repository is already linked, use its existing project.
-4. Set Supabase Authentication Site URL to the **actual** Vercel production URL. Add exact production `/auth` and `/dashboard` redirects. Add trusted local redirects only if needed for development.
-5. The dealer should register and confirm their email. Grant admin only to the verified intended account using the SQL in README.md. Do not weaken RLS, disable email verification, or set a frontend admin flag.
-6. Add actual cars, real gallery photos, and confirmed prices through `/admin`. Photos currently in the repository are expressly illustrative and require replacement or licensing before a customer launch.
-7. Verify deployed deep links, signup, sign-in, public booking, dealer viewing/confirmation, ownership approval, image upload, mileage updates, and service completion against the hosted project.
+1. Import the existing GitHub repository into the intended Vercel team, use `main`, and keep the included Vite/Node 22 configuration. If already linked, reuse the existing project.
+2. Set Supabase Authentication Site URL to the **actual** production URL and add exact `/auth` and `/dashboard` production redirects. Retain only trusted development redirects.
+3. Configure production SMTP. Register and confirm the designated dealer email, then open `/admin`.
+4. Add actual cars, real gallery photos, and confirmed prices. Current repository photos are illustrative and require replacement or licensing before a customer launch.
+5. Verify real browser signup, confirmation/reset email, sign-in, image upload, guest booking, dealer confirmation, ownership claims, mileage updates, and servicing against the deployed app.
+
+No Vercel project or deployment has been created by this task.
 
 ## AI and launch requirements
 

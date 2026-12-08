@@ -17,7 +17,7 @@ async function as(role: string, id: string, fn: () => Promise<void>) {
 }
 beforeAll(async () => {
   await db.exec(
-    `create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;`,
+    `create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;`,
   );
   await db.exec(
     readFileSync('supabase/migrations/202612080001_initial.sql', 'utf8').replace(
@@ -25,6 +25,7 @@ beforeAll(async () => {
       '',
     ),
   );
+  await db.exec(readFileSync('supabase/migrations/202612080003_dealer_bootstrap.sql', 'utf8'));
   await db.query('insert into auth.users(id) values($1),($2),($3)', [customer, other, admin]);
   await db.query('insert into public.admin_users values($1)', [admin]);
   const result = await db.query<{ id: string }>(
@@ -164,5 +165,31 @@ describe.sequential('database permissions and ownership lifecycle', () => {
           .rows[0].allowed,
       ).toBe(false);
     });
+  });
+  it('bootstraps only the verified designated dealer while no administrator exists', async () => {
+    await db.exec('begin');
+    try {
+      await db.exec('delete from public.admin_users');
+      await db.exec(
+        "insert into auth.users(id,email,email_confirmed_at) values('44444444-4444-4444-4444-444444444444','visitor@example.invalid',now())",
+      );
+      expect((await db.query('select * from public.admin_users')).rows).toHaveLength(0);
+      await db.exec(
+        "insert into auth.users(id,email) values('55555555-5555-5555-5555-555555555555','clement@clemxytech.com')",
+      );
+      expect((await db.query('select * from public.admin_users')).rows).toHaveLength(0);
+      await db.exec(
+        "update auth.users set email_confirmed_at=now() where id='55555555-5555-5555-5555-555555555555'",
+      );
+      expect((await db.query('select user_id from public.admin_users')).rows).toEqual([
+        { user_id: '55555555-5555-5555-5555-555555555555' },
+      ]);
+      await db.exec(
+        "insert into auth.users(id,email,email_confirmed_at) values('66666666-6666-6666-6666-666666666666','other@example.invalid',now())",
+      );
+      expect((await db.query('select * from public.admin_users')).rows).toHaveLength(1);
+    } finally {
+      await db.exec('rollback');
+    }
   });
 });
