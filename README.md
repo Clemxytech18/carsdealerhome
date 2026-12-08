@@ -28,7 +28,7 @@ Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePa
 
 Project: `https://qfbimmkymgdpwwtorekq.supabase.co`.
 
-1. In Supabase SQL Editor, run `supabase/migrations/202612080001_initial.sql`, then `202612080002_storage.sql`. Alternatively, authenticate the Supabase CLI and run `supabase link --project-ref qfbimmkymgdpwwtorekq`, then `supabase db push`. These migrations have **not** been applied to the hosted project by this task.
+1. Use `python3 scripts/setup_supabase.py --check` to inspect and `python3 scripts/setup_supabase.py` to apply migrations through the Management API (requires its domain allowed and an admin token via a hidden prompt or secure environment). Alternatively, in Supabase SQL Editor, run `supabase/migrations/202612080001_initial.sql`, then `202612080002_storage.sql`. Alternatively, authenticate the Supabase CLI and run `supabase link --project-ref qfbimmkymgdpwwtorekq`, then `supabase db push`. These migrations have **not** been applied to the hosted project by this task.
 2. In Authentication → URL configuration, set the production Site URL and allow the local and production `/auth` and `/dashboard` redirect URLs. Enable email/password login. Configure production SMTP for reliable confirmation/reset mail.
 3. Sign up with the intended dealer email and confirm it. In SQL Editor, grant admin access using the actual auth user UUID:
 
