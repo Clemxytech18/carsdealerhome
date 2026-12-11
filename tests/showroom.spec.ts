@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
   await page.route('https://qfbimmkymgdpwwtorekq.supabase.co/**', (route) =>
@@ -49,7 +50,7 @@ test('saved cars persist after reload and can be removed', async ({ page }) => {
   await page.getByRole('button', { name: 'Unsave BMW X1 xDrive28i' }).click();
   await expect(page.locator('.car-card')).toHaveCount(0);
 });
-test('both supplied YouTube IDs and contextual booking links', async ({ page }) => {
+test('all five supplied YouTube IDs and contextual booking links', async ({ page }) => {
   await page.goto('/cars/bmw-x1-2019');
   await expect(page.locator('iframe')).toHaveAttribute(
     'src',
@@ -66,6 +67,20 @@ test('both supplied YouTube IDs and contextual booking links', async ({ page }) 
     'src',
     'https://www.youtube-nocookie.com/embed/865McO71WQs',
   );
+  for (const [slug, video] of [
+    ['toyota-camry-2017', 'KmE5svjB-ts'],
+    ['mercedes-ml350-2014', 'gs6VIdT3HKY'],
+    ['lexus-rx350-2015', '34pTweZYMhU'],
+  ]) {
+    await page.goto(`/cars/${slug}`);
+    await expect(page.locator('iframe')).toHaveAttribute(
+      'src',
+      `https://www.youtube-nocookie.com/embed/${video}`,
+    );
+    await expect(page.getByRole('link', { name: 'Book a viewing & test drive' })).toBeVisible();
+  }
+  await page.goto('/cars');
+  await expect(page.locator('.video-tag')).toHaveCount(5);
 });
 test('concierge filters recommendations and explains booking', async ({ page }) => {
   await page.goto('/');
@@ -222,7 +237,8 @@ test('home video carousel autoplays muted, loops each tour and wraps in both dir
   const region = page.getByRole('region', { name: 'Featured vehicle tours' });
   const frame = region.locator('iframe');
   await expect(frame).toHaveCount(1);
-  for (const id of ['S5w-lD15gHY', '865McO71WQs']) {
+  await expect(region.locator('.tour-pagination button')).toHaveCount(5);
+  for (const id of ['S5w-lD15gHY', '865McO71WQs', 'KmE5svjB-ts', 'gs6VIdT3HKY', '34pTweZYMhU']) {
     await expect(frame).toHaveAttribute('src', new RegExp('/embed/' + id + '\\?'));
     const src = new URL((await frame.getAttribute('src'))!);
     expect(src.searchParams.get('autoplay')).toBe('1');
@@ -235,10 +251,10 @@ test('home video carousel autoplays muted, loops each tour and wraps in both dir
   }
   await expect(frame).toHaveAttribute('title', '2019 BMW X1 xDrive28i — video tour');
   await region.getByRole('button', { name: 'Previous car video', exact: true }).click();
-  await expect(frame).toHaveAttribute('title', '2024 Toyota Venza XLE — video tour');
+  await expect(frame).toHaveAttribute('title', '2015 Lexus RX 350 Base — video tour');
   await expect(region.getByRole('link', { name: 'Explore this vehicle' })).toHaveAttribute(
     'href',
-    '/cars/toyota-venza-2024',
+    '/cars/lexus-rx350-2015',
   );
   await region.focus();
   await page.keyboard.press('ArrowRight');
@@ -267,4 +283,27 @@ test('blocked YouTube shows a useful fallback and can retry', async ({ page }) =
   );
   await region.getByRole('button', { name: 'Retry video', exact: true }).click();
   await expect(region.locator('iframe')).toHaveCount(1);
+});
+
+test('hero follows live listing video changes and handles no available tours', async ({ page }) => {
+  const catalogue = JSON.parse(readFileSync('src/lib/inventory.json', 'utf8'));
+  const camry = catalogue.find((car: { slug: string }) => car.slug === 'toyota-camry-2017');
+  await page.route('https://www.youtube-nocookie.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: 'Player fixture' }),
+  );
+  await page.route('**/rest/v1/cars?*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([camry]) }),
+  );
+  await page.goto('/');
+  await expect(page.locator('.hero-tour-frame')).toHaveAttribute(
+    'title',
+    '2017 Toyota Camry LE — video tour',
+  );
+  await expect(page.locator('.video-carousel .tour-pagination button')).toHaveCount(1);
+  await page.route('**/rest/v1/cars?*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  );
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Explore your next possibility.' })).toBeVisible();
+  await expect(page.locator('.hero-tour-frame')).toHaveCount(0);
 });

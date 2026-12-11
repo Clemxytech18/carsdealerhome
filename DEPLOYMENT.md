@@ -12,7 +12,7 @@
 
 Verified on **2026-12-08**:
 
-- All four migrations are applied and recorded: initial schema, image storage, confirmed-dealer bootstrap, and inventory provenance.
+- All five migrations are applied and recorded: initial schema, image storage, confirmed-dealer bootstrap, inventory provenance, and the remaining three video tours (2026-12-11).
 - Seven application tables have RLS enabled. Public inventory returns HTTP 200; the inventory contains five cars with 56 uploaded gallery images.
 - Anonymous requests cannot read customer bookings/garage data or the private admin table.
 - `car-images` is public for viewing, with dealer-only writes and a 10 MB JPEG/PNG/WebP upload limit.

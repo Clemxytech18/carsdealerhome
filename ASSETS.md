@@ -6,9 +6,9 @@ Source: the user-supplied **Assets.zip**, received 2026-12-08. Its photographs r
 | -------------------------------- | -------------: | ------------- | ---------------------------: | ----------------------- |
 | 2019 BMW X1 xDrive28i            |             12 | `S5w-lD15gHY` |                      $12,500 | 167,468 km              |
 | 2024 Toyota Venza XLE            |             10 | `865McO71WQs` |                      $32,900 | Not supplied            |
-| 2017 Toyota Camry LE             |             11 | —             |                       $5,900 | 263,815 miles           |
-| 2014 Mercedes-Benz ML 350 4MATIC |             11 | —             |                      $11,500 | Display off; unreadable |
-| 2015 Lexus RX 350 Base           |             12 | —             |                      $13,900 | 130,478 miles           |
+| 2017 Toyota Camry LE             |             11 | `KmE5svjB-ts` |                       $5,900 | 263,815 miles           |
+| 2014 Mercedes-Benz ML 350 4MATIC |             11 | `gs6VIdT3HKY` |                      $11,500 | Display off; unreadable |
+| 2015 Lexus RX 350 Base           |             12 | `34pTweZYMhU` |                      $13,900 | 130,478 miles           |
 
 The original images are in `public/images/inventory/<slug>/`. The same 56 image files were uploaded to Supabase `car-images` with immutable content-hashed paths, then retrieved and SHA-256 checked. Galleries are ordered numerically, with exterior cover photos first. Venza uses its supplied exterior reference cover, eight showroom stills, and interior reference. Reference images are explicitly labelled; the trim comparison chart and contact sheet are excluded as duplicate/non-vehicle gallery material. The brochure was consulted for model information; no audio file or macOS metadata was published.
 
@@ -44,4 +44,12 @@ Local fonts are DM Sans and Manrope, distributed under the SIL Open Font License
 
 ## Supplied YouTube tours
 
-The BMW uses `https://www.youtube-nocookie.com/embed/S5w-lD15gHY` and Venza uses `https://www.youtube-nocookie.com/embed/865McO71WQs`. Both IDs are persisted in Supabase and asserted in desktop/mobile browser tests. Direct YouTube playback/oEmbed verification from this cloud was blocked by HTTP 403; no claim is made about publisher embedding permissions or playback availability. No videos are assigned to the other three vehicles.
+All five supplied video IDs are now persisted in Supabase and used by both the matching detail pages and the live-catalogue homepage carousel:
+
+- BMW X1: `S5w-lD15gHY`
+- Toyota Venza: `865McO71WQs`
+- Toyota Camry LE: `KmE5svjB-ts`
+- Mercedes-Benz ML 350 4MATIC: `gs6VIdT3HKY`
+- Lexus RX 350 Base: `34pTweZYMhU`
+
+The three new tours were added on 2026-12-11 by migration `202612110001`, updating only `video_id` and preserving every other listing field. Desktop/mobile tests assert all five embed URLs and hero navigation, playlist looping and muted autoplay parameters. Direct YouTube playback may be restricted by network/browser/publisher settings; automated tests do not establish third-party playback permission.

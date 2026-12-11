@@ -20,7 +20,7 @@ The supplied browser-public project URL and publishable key are configured as pr
 npm run build
 npm test             # 8 domain checks + 10 local PostgreSQL permission/lifecycle checks
 python3 -m unittest discover -s scripts -p 'test_*.py' # 4 migration safety checks
-npm run test:e2e     # 22 desktop/mobile browser checks; start dev server first
+npm run test:e2e     # 24 desktop/mobile browser checks; start dev server first
 ```
 
 Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePath in `playwright.config.ts` if your local browser lives elsewhere. Database checks run in PGlite with Supabase-style auth roles; they validate core SQL and RLS locally, not the hosted Supabase environment or managed Storage.
@@ -29,7 +29,7 @@ Browser tests use system Chromium (`/usr/bin/chromium`). Change the executablePa
 
 Project: `https://qfbimmkymgdpwwtorekq.supabase.co`.
 
-All four migrations were applied to the hosted project on **2026-12-08**. Seven application tables, RLS, migration history, and the public `car-images` bucket are verified. Do not rerun the initial SQL files manually.
+The initial four migrations were applied on **2026-12-08**; the additional three-car video update (`202612110001`) was applied on **2026-12-11**. Seven application tables, RLS, migration history, and the public `car-images` bucket are verified. Do not rerun the initial SQL files manually.
 
 1. `python3 scripts/setup_supabase.py --check` inspects the existing project. Running without `--check` applies only pending recorded migrations and verifies schema/Storage. It requires a Management API token from a secure environment variable or hidden prompt; no credentials belong in GitHub source.
 2. Email/password signup and email confirmation are enabled. Local `/auth` and `/dashboard` redirects for `localhost:3000` and `127.0.0.1:3000` are configured. The Site URL remains `http://localhost:3000`; when you deploy later, set it to the actual production URL and add exact production redirects.
@@ -86,4 +86,4 @@ Files here live in the cloud checkout `/workspace/carsdealerhome`. This task doe
 
 The site uses deep navy (`#10243c`), warm gold (`#b99755`) and ivory (`#f7f6f2`) across public pages, accounts, dealer tools and chat. `src/theme.css` owns the brand treatment.
 
-`VideoCarousel.tsx` replaces the homepage still image with the two supplied YouTube tours. Previous/next arrows, direct slide selection and left/right keyboard navigation wrap between the BMW and Venza. Only the active iframe exists. Each player requests muted inline autoplay and loops using `loop=1` plus `playlist=VIDEO_ID`; native controls allow sound/pause/fullscreen. A blocked network shows the car poster, a YouTube link and retry control. Browser or publisher restrictions can still prevent autoplay/playback. Automated tests validate controls, URL parameters and blocked-network recovery, not actual third-party playback permissions. No new video is invented for the other cars.
+`VideoCarousel.tsx` replaces the homepage still image with all five supplied YouTube tours. Previous/next arrows, direct slide selection and left/right keyboard navigation wrap between the BMW and Venza. Only the active iframe exists. Each player requests muted inline autoplay and loops using `loop=1` plus `playlist=VIDEO_ID`; native controls allow sound/pause/fullscreen. A blocked network shows the car poster, a YouTube link and retry control. Browser or publisher restrictions can still prevent autoplay/playback. Automated tests validate controls, URL parameters and blocked-network recovery, not actual third-party playback permissions. All five detail pages use the same catalogue video mappings as the hero. The carousel also handles live inventory changes and an empty tour catalogue.

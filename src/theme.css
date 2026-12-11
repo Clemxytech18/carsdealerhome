@@ -1211,3 +1211,19 @@ footer .footer-contact > span {
     font-size: 9px;
   }
 }
+
+.video-carousel.empty-state h2 {
+  color: #fff;
+}
+.video-carousel.empty-state p {
+  color: #b7c6d8;
+}
+@media (max-width: 640px) {
+  .tour-bottom {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .tour-pagination {
+    gap: 10px;
+  }
+}

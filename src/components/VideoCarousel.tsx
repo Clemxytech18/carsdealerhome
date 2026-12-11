@@ -1,32 +1,41 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { useApp } from '../lib/context';
+import { fallbackCars } from '../lib/data';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play, VolumeX } from 'lucide-react';
 
-// The two exact tours supplied by the dealer. Mount only the active player so
-// moving slides stops the previous video and avoids background streaming.
-const tours = [
-  {
-    id: 'S5w-lD15gHY',
-    slug: 'bmw-x1-2019',
-    title: '2019 BMW X1 xDrive28i',
-    label: 'CONFIDENT. CONNECTED. READY FOR MORE.',
-    image: '/images/inventory/bmw-x1-2019/78039696_Image_1.jpg',
-  },
-  {
-    id: '865McO71WQs',
-    slug: 'toyota-venza-2024',
-    title: '2024 Toyota Venza XLE',
-    label: 'REFINED COMFORT. HYBRID POSSIBILITIES.',
-    image: '/images/inventory/toyota-venza-2024/check-1-1.jpg',
-  },
-];
+// Listing and hero players share the same catalogue video IDs. Keep the original
+// order stable when the live database returns rows in a different order.
+const catalogueOrder = new Map(fallbackCars.map((car, index) => [car.id, index]));
+const labels: Record<string, string> = {
+  'bmw-x1-2019': 'CONFIDENT. CONNECTED. READY FOR MORE.',
+  'toyota-venza-2024': 'REFINED COMFORT. HYBRID POSSIBILITIES.',
+  'toyota-camry-2017': 'EVERYDAY COMFORT. YOUR NEXT CHAPTER.',
+  'mercedes-ml350-2014': 'DISTINCTIVE DESIGN. CONFIDENT PRESENCE.',
+  'lexus-rx350-2015': 'REFINEMENT FOR THE ROAD AHEAD.',
+};
 export default function VideoCarousel() {
+  const { cars } = useApp();
+  const tours = cars
+    .filter((car) => car.status === 'available' && car.video_id)
+    .sort((a, b) => (catalogueOrder.get(a.id) ?? 999) - (catalogueOrder.get(b.id) ?? 999))
+    .map((car) => ({
+      id: car.video_id!,
+      slug: car.slug || car.id,
+      title: `${car.year} ${car.brand} ${car.model}`,
+      label: labels[car.slug || ''] || 'TAKE A CLOSER LOOK. FIND YOUR NEXT CAR.',
+      image:
+        car.slug === 'toyota-venza-2024'
+          ? '/images/inventory/toyota-venza-2024/check-1-1.jpg'
+          : car.images[0],
+    }));
   const [index, setIndex] = useState(0);
-  const tour = tours[index];
+  const activeIndex = index % Math.max(1, tours.length);
+  const tour = tours[activeIndex];
   const [unavailable, setUnavailable] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const change = (direction: number) =>
-    setIndex((current) => (current + direction + tours.length) % tours.length);
+    setIndex((current) => (current + direction + tours.length) % Math.max(1, tours.length));
   function keyboard(event: KeyboardEvent<HTMLElement>) {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
@@ -37,13 +46,14 @@ export default function VideoCarousel() {
     autoplay: '1',
     mute: '1',
     loop: '1',
-    playlist: tour.id,
+    playlist: tour?.id || '',
     playsinline: '1',
     controls: '1',
     rel: '0',
   });
-  const source = `https://www.youtube-nocookie.com/embed/${tour.id}?${parameters}`;
+  const source = tour ? `https://www.youtube-nocookie.com/embed/${tour.id}?${parameters}` : '';
   useEffect(() => {
+    if (!source) return;
     // A public, opaque reachability check catches blocked/offline connections.
     // It does not read cross-origin content or establish playback permission.
     let active = true;
@@ -59,6 +69,16 @@ export default function VideoCarousel() {
       controller.abort();
     };
   }, [source, attempt]);
+  if (!tour)
+    return (
+      <section className="video-carousel empty-state" aria-label="Featured vehicle tours">
+        <h2>Explore your next possibility.</h2>
+        <p>New vehicle tours will appear here when available.</p>
+        <Link className="button orange" to="/cars">
+          Explore cars
+        </Link>
+      </section>
+    );
   return (
     <section
       className="video-carousel"
@@ -133,14 +153,15 @@ export default function VideoCarousel() {
       <div className="tour-bottom">
         <div className="tour-pagination">
           <span>
-            {String(index + 1).padStart(2, '0')} <i>/ {String(tours.length).padStart(2, '0')}</i>
+            {String(activeIndex + 1).padStart(2, '0')}{' '}
+            <i>/ {String(tours.length).padStart(2, '0')}</i>
           </span>
           <div>
             {tours.map((item, i) => (
               <button
                 key={item.id}
                 aria-label={`Show ${item.title} video`}
-                aria-pressed={i === index}
+                aria-pressed={i === activeIndex}
                 onClick={() => setIndex(i)}
               >
                 <span />
